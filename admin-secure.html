@@ -890,25 +890,24 @@ $("tournamentRows").innerHTML=tournaments.map(t=>`
 <td>${esc(t.format||"Sin formato")}</td>
 <td><span class="pill">${labels[t.status]||esc(t.status)}</span></td>
 <td>
+<td>
 <button data-edit-tournament="${t.id}">Editar</button>
 <button class="secondary" data-open-tournament="${t.id}">Equipos</button>
-</td>
 <button type="button" class="danger" data-delete-tournament="${t.id}">Eliminar</button>
+</td>
 </tr>
 `).join("")||'<tr><td colspan="4">Todavía no hay torneos.</td></tr>';
 
 document.querySelectorAll("[data-edit-tournament]").forEach(b=>{
 b.onclick=()=>editTournament(b.dataset.editTournament);
 });
-
 document.querySelectorAll("[data-open-tournament]").forEach(b=>{
-b.onclick=()=>openTournamentTeams(b.dataset.openTournament);
+  b.onclick=()=>openTournamentTeams(b.dataset.openTournament);
+});
+document.querySelectorAll("[data-delete-tournament]").forEach(b=>{
+  b.onclick=()=>removeTournament(b.dataset.deleteTournament);
 });
 }
-  document.querySelectorAll("[data-delete-tournament]").forEach(b=>{
-b.onclick=()=>removeTournament(b.dataset.deleteTournament);
-});
-
 function resetTournamentForm(){
 $("tf").reset();
 $("tournamentId").value="";
