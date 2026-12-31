@@ -890,7 +890,6 @@ $("tournamentRows").innerHTML=tournaments.map(t=>`
 <td>${esc(t.format||"Sin formato")}</td>
 <td><span class="pill">${labels[t.status]||esc(t.status)}</span></td>
 <td>
-<td>
 <button data-edit-tournament="${t.id}">Editar</button>
 <button class="secondary" data-open-tournament="${t.id}">Equipos</button>
 <button type="button" class="danger" data-delete-tournament="${t.id}">Eliminar</button>
