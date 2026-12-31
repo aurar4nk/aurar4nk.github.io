@@ -134,6 +134,8 @@ function closeMenu(){drawer.classList.remove('open');btn.setAttribute('aria-expa
 btn.addEventListener('click',()=>{const open=!drawer.classList.contains('open');drawer.classList.toggle('open',open);btn.setAttribute('aria-expanded',String(open));btn.textContent=open?'×':'☰'});
 drawer.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{closeMenu();drawer.querySelectorAll('a').forEach(x=>x.classList.remove('active'));a.classList.add('active')}));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
 </script>
 </body>
 </html>
