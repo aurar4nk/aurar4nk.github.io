@@ -137,6 +137,119 @@ async function checkRecruitmentStatus() {
   }
 }
 
+// =====================================
+// TORNEOS Y RESULTADOS PUBLICOS
+// =====================================
+async function loadPublicTournaments(){
+  const container=document.getElementById("publicTournamentList");
+
+  try{
+    const db=window.supabase.createClient(
+      window.AURA_SUPABASE_URL,
+      window.AURA_SUPABASE_ANON_KEY
+    );
+
+    const {data:tournaments,error}=await db
+      .from("tournaments")
+      .select("*")
+      .in("status",["registration","in_progress","completed"])
+      .order("created_at",{ascending:false});
+
+    if(error)throw error;
+
+    if(!tournaments||!tournaments.length){
+      container.innerHTML="<p>Todavía no hay torneos publicados.</p>";
+      return;
+    }
+
+    const safe=value=>String(value??"").replace(/[&<>"']/g,c=>({
+      "&":"&amp;","<":"&lt;",">":"&gt;",
+      '"':"&quot;","'":"&#39;"
+    })[c]);
+
+    let html="";
+
+    for(const tournament of tournaments){
+      const {data:matches,error:matchError}=await db
+        .from("tournament_matches")
+        .select("*")
+        .eq("tournament_id",tournament.id)
+        .order("match_number",{ascending:true});
+
+      if(matchError)throw matchError;
+
+      html+=`
+        <article class="card" style="grid-column:1/-1">
+          <div class="num">TORNEO</div>
+          <h3>${safe(tournament.name)}</h3>
+          <p>${safe(tournament.game_mode||"")}</p>
+      `;
+
+      if(!matches||!matches.length){
+        html+="<p>Todavía no hay partidas cargadas.</p>";
+      }
+
+      for(const match of (matches||[])){
+        const {data:results,error:resultError}=await db
+          .from("tournament_match_results")
+          .select("placement,kills,points,score,is_winner,tournament_teams!tournament_match_results_team_id_fkey(team_name)")
+          .eq("match_id",match.id)
+          .order("placement",{ascending:true});
+
+        if(resultError)throw resultError;
+
+        html+=`
+          <div style="margin-top:18px;border-top:1px solid #493057;padding-top:14px">
+            <b>Partida ${safe(match.match_number)}</b>
+            <p>${safe(match.title||"")} · ${safe(match.stage||"")}</p>
+        `;
+
+        if(!results||!results.length){
+          html+="<p>Resultados pendientes.</p>";
+        }else{
+          html+=`
+            <div style="overflow-x:auto">
+              <table style="width:100%;border-collapse:collapse;font-size:12px">
+                <thead>
+                  <tr>
+                    <th>Pos.</th><th>Equipo</th><th>Kills</th>
+                    <th>Puntos</th><th>Score</th>
+                  </tr>
+                </thead>
+                <tbody>
+          `;
+
+          for(const result of results){
+            html+=`
+              <tr>
+                <td>${result.placement??"-"}</td>
+                <td>${safe(result.tournament_teams?.team_name||"Equipo")}${result.is_winner?" 🏆":""}</td>
+                <td>${result.kills??0}</td>
+                <td>${result.points??0}</td>
+                <td>${result.score??0}</td>
+              </tr>
+            `;
+          }
+
+          html+="</tbody></table></div>";
+        }
+
+        html+="</div>";
+      }
+
+      html+="</article>";
+    }
+
+    container.innerHTML=html;
+
+  }catch(error){
+    console.error("Error cargando torneos públicos:",error);
+    container.innerHTML="<p>No se pudieron cargar los torneos. Intentá nuevamente más tarde.</p>";
+  }
+}
+
+loadPublicTournaments();
+
 checkRecruitmentStatus();
 function closeMenu(){drawer.classList.remove('open');btn.setAttribute('aria-expanded','false');btn.textContent='☰'}
 btn.addEventListener('click',()=>{const open=!drawer.classList.contains('open');drawer.classList.toggle('open',open);btn.setAttribute('aria-expanded',String(open));btn.textContent=open?'×':'☰'});
