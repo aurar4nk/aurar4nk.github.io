@@ -457,16 +457,25 @@ $("closeRecruitment").onclick=()=>setRecruitmentStatus(false);
 
 $("lf").onsubmit=async e=>{
 e.preventDefault();
-if(!ready)return;
+$("loginmsg").textContent="Iniciando sesión...";
+try{
+if(!ready){
+$("loginmsg").textContent="Falta configurar Supabase.";
+return;
+}
 const {data,error}=await db.auth.signInWithPassword({
-email:$("email").value,
+email:$("email").value.trim(),
 password:$("pass").value
 });
 if(error){
-    $("loginmsg").textContent="Error de acceso: " + error.message;
-    return;
+$("loginmsg").textContent="Error de acceso: "+error.message;
+return;
 }
 await enter(data.user);
+}catch(err){
+$("loginmsg").textContent="Error inesperado: "+(err?.message||String(err));
+console.error("AURA login:",err);
+}
 };
 
 $("logout").onclick=async()=>{
