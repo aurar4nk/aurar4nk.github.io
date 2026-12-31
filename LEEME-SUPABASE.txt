@@ -1,0 +1,10 @@
+AURA R4NK · Configuración multiusuario
+1. Crear proyecto en https://supabase.com/ y ejecutar supabase/schema.sql en SQL Editor.
+2. Crear/invitar usuario fundador en Authentication > Users. Desactivar registros públicos.
+3. Ejecutar el INSERT comentado al final de schema.sql, sustituyendo TU_CORREO.
+4. Copiar config.example.js como config.js y completar Project URL + anon/public key.
+5. Invitar integrantes en Supabase Auth y asignar perfil por SQL:
+insert into public.staff_profiles(user_id,display_name,role) select id,'Nombre','manager' from auth.users where email='correo@ejemplo.com';
+Roles: founder, manager, hr, marketing, coach, staff.
+Nunca colocar service_role key en el navegador. Founder/manager/RRHH tienen acceso a postulaciones; solo founder administra perfiles. RLS protege la base.
+Pendiente: conectar el formulario público mediante Edge Function con validación, CAPTCHA y rate limiting; notificaciones y despliegue. No se habilitó alta anónima directa para evitar spam.

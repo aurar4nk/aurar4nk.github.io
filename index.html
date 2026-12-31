@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050505">
+<meta name="description" content="AURA R4NK Esports. Domina el aura. Organización competitiva de esports y formación Free Fire.">
+<title>AURA R4NK | Domina el Aura</title>
+<style>
+:root{--black:#050505;--graphite:#111114;--purple:#7600ff;--electric:#a020f0;--deep:#32005b;--silver:#c7c7d1;--white:#fff;--muted:#aaa3b4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--black);color:var(--white);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;line-height:1.55}a{color:inherit;text-decoration:none}button,input,textarea,select{font:inherit}
+.topbar{height:78px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(20px,6vw,90px);position:fixed;top:0;left:0;right:0;z-index:20;background:rgba(5,5,5,.84);backdrop-filter:blur(16px);border-bottom:1px solid rgba(160,32,240,.22)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.12em}.brand img{width:45px;height:45px;object-fit:cover;object-position:center;border-radius:8px}.brand span{font-size:16px}.brand b{color:#b56aff}
+.menu-btn{border:1px solid rgba(160,32,240,.55);background:#170b22;color:white;width:48px;height:44px;border-radius:10px;cursor:pointer;font-size:24px;transition:.25s}.menu-btn:hover{background:#32104b;box-shadow:0 0 22px #76005566}
+.drawer{position:fixed;z-index:19;right:0;top:78px;width:min(390px,100%);height:calc(100vh - 78px);padding:28px;background:rgba(13,9,18,.98);border-left:1px solid #61258a;transform:translateX(105%);transition:transform .35s ease;display:flex;flex-direction:column;gap:7px}.drawer.open{transform:translateX(0)}.drawer small{color:#b77bff;letter-spacing:.2em;margin:0 0 12px}.drawer a{padding:14px 12px;border-radius:8px;font-size:13px;font-weight:800;letter-spacing:.13em;color:#e8e0ef;border:1px solid transparent}.drawer a:hover,.drawer a.active{background:#24102f;border-color:#642b89;color:#d7aaff}.drawer .social-note{margin-top:auto;color:#81768b;font-size:11px}
+main{overflow:hidden}.hero{min-height:100svh;padding:135px 24px 80px;display:grid;place-items:center;position:relative;text-align:center;background:radial-gradient(ellipse at 50% 55%,#3a075b 0%,#160722 34%,#050505 72%)}.hero:before,.hero:after{content:"";position:absolute;width:48vw;height:48vw;max-width:650px;max-height:650px;border:1px solid #7b28bd33;border-radius:50%;filter:blur(1px);box-shadow:0 0 80px #7200ff20,inset 0 0 70px #7200ff14;animation:pulse 5s ease-in-out infinite alternate}.hero:after{width:65vw;height:65vw;animation-delay:1s}.hero-inner{position:relative;z-index:1;max-width:900px}.hero-logo{width:min(420px,75vw);height:auto;display:block;margin:0 auto 18px;filter:drop-shadow(0 0 30px #9200ff55)}.eyebrow{font-size:11px;letter-spacing:.34em;color:#c18aff;font-weight:800}.hero h1{font-size:clamp(34px,7vw,76px);line-height:1;margin:12px 0 8px;letter-spacing:.08em;font-weight:950;text-shadow:0 0 30px #a020f055}.hero p{letter-spacing:.24em;color:#d0c4dc;font-size:clamp(11px,2vw,15px);font-weight:700}.actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:30px}.btn{border:1px solid #a020f0;background:linear-gradient(120deg,#7600ff,#a020f0);color:white;padding:13px 20px;border-radius:5px;font-size:11px;letter-spacing:.12em;font-weight:900;cursor:pointer;transition:.25s}.btn:hover{transform:translateY(-3px);box-shadow:0 8px 30px #8b00ff55}.btn.ghost{background:transparent;border-color:#8a55ad;color:#e8d8f7}.scrollhint{margin-top:55px;color:#83768d;font-size:10px;letter-spacing:.22em}
+section.content{padding:105px clamp(22px,8vw,120px);border-top:1px solid #311b40;background:linear-gradient(180deg,#080609,#0d0911)}section.content:nth-of-type(even){background:#09070c}.section-head{max-width:780px;margin-bottom:36px}.kicker{color:#b66aff;font-size:11px;letter-spacing:.25em;font-weight:900}.section-head h2{font-size:clamp(30px,5vw,54px);line-height:1.05;margin:10px 0 14px;letter-spacing:.04em}.section-head p{color:#b9b0c2;max-width:680px}.accent{color:#bd7cff}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.card{background:linear-gradient(145deg,#17121c,#0d0a10);border:1px solid #34233f;border-radius:10px;padding:24px;min-height:155px;transition:.25s}.card:hover{border-color:#8c38c5;transform:translateY(-4px);box-shadow:0 14px 35px #6b00a522}.card .num{font-size:11px;color:#b66aff;letter-spacing:.2em;font-weight:900}.card h3{font-size:16px;letter-spacing:.08em;margin:12px 0 7px}.card p{color:#a99fb1;font-size:13px;margin:0}.split{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}.panel{border:1px solid #4b2463;background:radial-gradient(circle at 70% 0%,#32104b,#110b16 60%);border-radius:12px;padding:30px}.panel h3{margin-top:0}.list{padding:0;list-style:none;color:#c8bfce}.list li{padding:10px 0;border-bottom:1px solid #ffffff12}.list li:before{content:"✦";color:#b66aff;margin-right:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:24px}.stat{background:#17101e;border:1px solid #422354;border-radius:8px;padding:18px;text-align:center}.stat strong{display:block;font-size:25px;color:#c18aff}.stat span{font-size:11px;color:#aaa0b2}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}.field label{font-size:10px;letter-spacing:.12em;color:#c5b5d0;font-weight:800}.field input,.field select,.field textarea{width:100%;padding:12px;background:#09070c;border:1px solid #493057;border-radius:5px;color:white;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:#a020f0}.field textarea{min-height:100px;resize:vertical}.form-note{font-size:11px;color:#96899e}.status{font-size:12px;color:#d5b3ff;min-height:20px}
+.footer{padding:50px 22px;text-align:center;background:#050505;border-top:1px solid #3b1c4d}.footer strong{letter-spacing:.2em}.footer p{color:#817889;font-size:11px}.footer .tag{color:#b66aff;letter-spacing:.24em;font-size:12px;font-weight:900}
+@keyframes pulse{from{transform:scale(.94);opacity:.35}to{transform:scale(1.05);opacity:.8}}
+@media(max-width:760px){.cards{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}.hero{min-height:92svh}.hero-logo{width:min(330px,76vw)}section.content{padding-top:78px;padding-bottom:78px}.topbar{height:68px}.drawer{top:68px;height:calc(100vh - 68px)}}
+@media(max-width:480px){.cards{grid-template-columns:1fr}.form{grid-template-columns:1fr}.field.full{grid-column:auto}.brand span{font-size:13px}.hero p{letter-spacing:.13em}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#inicio" aria-label="AURA R4NK inicio"><img src="assets/aura-r4nk-logo.png" alt="Logo oficial AURA R4NK"><span>AURA <b>R4NK</b></span></a>
+  <button class="menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false">☰</button>
+</header>
+<nav class="drawer" id="drawer" aria-label="Navegación principal">
+  <small>MENÚ PRINCIPAL / A4K</small>
+  <a href="#inicio">01 / INICIO</a><a href="#reclutamiento">02 / RECLUTAMIENTO</a><a href="#nosotros">03 / QUIÉNES SOMOS</a><a href="#parte">04 / SÉ PARTE</a><a href="#sponsor">05 / SPONSOR</a><a href="#liga">06 / LIGA</a><a href="#entrenamiento">07 / ENTRENAMIENTO</a>
+  <div class="social-note">AURA R4NK ESPORTS · DOMINA EL AURA</div>
+</nav>
+<main>
+<section class="hero" id="inicio">
+ <div class="hero-inner">
+  <div class="eyebrow">OFFICIAL ESPORTS ORGANIZATION</div>
+  <img class="hero-logo" src="assets/aura-r4nk-logo.png" alt="Emblema oficial de AURA R4NK">
+  <h1>DOMINA EL AURA</h1><p>NUEVA ERA. NUEVO NIVEL.</p>
+  <div class="actions"><a class="btn" href="#nosotros">EXPLORAR ORGANIZACIÓN</a><a class="btn ghost" href="#reclutamiento">UNIRME A A4K</a></div>
+  <div class="scrollhint">DESLIZÁ PARA DESCUBRIR · A4K</div>
+ </div>
+</section>
+<section class="content" id="reclutamiento">
+ <div class="section-head"><div class="kicker">02 / NUEVOS TALENTOS</div><h2>EL PRÓXIMO NIVEL <span class="accent">EMPIEZA CON VOS.</span></h2><p>Buscamos personas con mentalidad competitiva, disciplina y compromiso con el crecimiento colectivo.</p></div>
+ <div class="split"><div><h3>Perfil que buscamos</h3><ul class="list"><li>Disciplina y responsabilidad.</li><li>Comunicación y trabajo en equipo.</li><li>Compromiso con los entrenamientos.</li><li>Actitud de aprendizaje y superación.</li></ul></div><div class="panel"><div class="kicker">CONVOCATORIAS</div><h3>Próxima generación A4K</h3><p style="color:#b9b0c2">Las vacantes y posiciones disponibles se publicarán cuando sean confirmadas por la organización.</p><span class="form-note">Estado: sin convocatoria confirmada en este prototipo.</span></div></div>
+</section>
+<section class="content" id="nosotros">
+ <div class="section-head"><div class="kicker">03 / IDENTIDAD</div><h2>QUIÉNES <span class="accent">SOMOS.</span></h2><p>AURA R4NK es una organización competitiva de esports enfocada en Free Fire, con una visión que integra competencia, formación y comunidad.</p></div>
+ <div class="cards"><article class="card"><div class="num">01 / MISIÓN</div><h3>IMPULSAR TALENTO</h3><p>Construir una estructura que promueva el desarrollo competitivo y humano.</p></article><article class="card"><div class="num">02 / VISIÓN</div><h3>CRECER CON IDENTIDAD</h3><p>Consolidar una organización reconocida por su trabajo, disciplina y proyección.</p></article><article class="card"><div class="num">03 / VALORES</div><h3>COMPROMISO REAL</h3><p>Respeto, responsabilidad, constancia, compañerismo y evolución.</p></article></div>
+ <div class="panel" style="margin-top:18px"><div class="kicker">ESTRUCTURA ORGANIZATIVA</div><h3>Un equipo detrás de cada objetivo.</h3><p style="color:#b9b0c2">Dirección · Management · Recursos Humanos · Marketing · Staff · Managers · Coaches · Jugadores</p><span class="form-note">Los perfiles individuales se incorporarán con información confirmada.</span></div>
+</section>
+<section class="content" id="parte">
+ <div class="section-head"><div class="kicker">04 / COMUNIDAD</div><h2>SÉ PARTE DE <span class="accent">A4K.</span></h2><p>Hay muchas maneras de construir una organización. Encontrá dónde podés aportar.</p></div>
+ <div class="cards"><article class="card"><div class="num">01</div><h3>COMUNIDAD</h3><p>Participá, conectá y acompañá el crecimiento de A4K.</p></article><article class="card"><div class="num">02</div><h3>STAFF & MANAGEMENT</h3><p>Sumate a la estructura organizativa y ayudá a coordinar proyectos.</p></article><article class="card"><div class="num">03</div><h3>MARKETING</h3><p>Colaborá en contenido, comunicación e identidad digital.</p></article></div>
+</section>
+<section class="content" id="sponsor">
+ <div class="section-head"><div class="kicker">05 / ALIANZAS</div><h2>CRECEMOS <span class="accent">JUNTOS.</span></h2><p>Un espacio para empresas y marcas interesadas en acompañar el desarrollo de AURA R4NK.</p></div>
+ <div class="split"><div><h3>Propuestas de colaboración</h3><ul class="list"><li>Patrocinios y alianzas estratégicas.</li><li>Colaboraciones comerciales.</li><li>Activaciones y presencia de marca.</li><li>Proyectos conjuntos.</li></ul></div><div class="panel"><div class="kicker">SPONSORS OFICIALES</div><h3>Tu marca puede estar acá.</h3><p style="color:#b9b0c2">Espacio reservado para patrocinadores con acuerdos confirmados.</p></div></div>
+</section>
+<section class="content" id="liga">
+ <div class="section-head"><div class="kicker">06 / COMPETICIÓN</div><h2>LA LIGA <span class="accent">A4K.</span></h2><p>Un centro de información para torneos, equipos, resultados y clasificación.</p></div>
+ <div class="cards"><article class="card"><div class="num">01</div><h3>TORNEOS</h3><p>Información y fichas de cada competición.</p></article><article class="card"><div class="num">02</div><h3>CLASIFICACIÓN</h3><p>Tablas y posiciones actualizadas.</p></article><article class="card"><div class="num">03</div><h3>REGLAMENTO</h3><p>Normas, formatos y condiciones de participación.</p></article></div>
+ <div class="panel" style="margin-top:18px"><h3>Calendario competitivo</h3><p style="color:#b9b0c2">Todavía no hay torneos ni resultados publicados en este prototipo. La información se mostrará cuando sea confirmada.</p></div>
+</section>
+<section class="content" id="entrenamiento">
+ <div class="section-head"><div class="kicker">07 / FORMACIÓN</div><h2>A4K <span class="accent">ACADEMY.</span></h2><p>Formación competitiva, desarrollo táctico y evolución constante dentro de Free Fire.</p></div>
+ <div class="stats"><div class="stat"><strong>16+</strong><span>Edad mínima</span></div><div class="stat"><strong>15 días</strong><span>Evaluación inicial</span></div><div class="stat"><strong>3 / semana</strong><span>Sesiones</span></div><div class="stat"><strong>60 min</strong><span>Por sesión</span></div><div class="stat"><strong>70%</strong><span>Asistencia mínima</span></div><div class="stat"><strong>Abierto</strong><span>Nivel de ingreso</span></div></div>
+ <div class="cards" style="margin-top:18px"><article class="card"><div class="num">COACH</div><h3>ENSEÑANZA</h3><p>Responsable de la formación y el desarrollo de los alumnos.</p></article><article class="card"><div class="num">IGL</div><h3>PRÁCTICA TÁCTICA</h3><p>Coordinación táctica y práctica dentro del juego.</p></article><article class="card"><div class="num">DIRECCIÓN</div><h3>SUPERVISIÓN</h3><p>Seguimiento general y supervisión académica.</p></article></div>
+ <p class="form-note" style="margin-top:18px">Los aranceles, fechas de inscripción y cupos se publicarán mediante información oficial.</p>
+</section>
+</main>
+<footer class="footer"><strong>AURA R4NK ESPORTS</strong><p class="tag">DOMINA EL AURA</p><p>NO BUSCAMOS SIMPLEMENTE JUGADORES. CONSTRUIMOS UNA NUEVA GENERACIÓN.</p><p>© 2026 AURA R4NK · PROTOTIPO VISUAL</p><p><a href="admin.html" style="color:#9d78b6;font-size:10px;letter-spacing:.12em">ACCESO AL PANEL ADMINISTRATIVO (DEMO)</a></p></footer>
+<script>
+const btn=document.getElementById('menuBtn'),drawer=document.getElementById('drawer');
+function closeMenu(){drawer.classList.remove('open');btn.setAttribute('aria-expanded','false');btn.textContent='☰'}
+btn.addEventListener('click',()=>{const open=!drawer.classList.contains('open');drawer.classList.toggle('open',open);btn.setAttribute('aria-expanded',String(open));btn.textContent=open?'×':'☰'});
+drawer.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{closeMenu();drawer.querySelectorAll('a').forEach(x=>x.classList.remove('active'));a.classList.add('active')}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
+</script>
+</body>
+</html>

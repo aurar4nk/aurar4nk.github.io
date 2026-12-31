@@ -1,0 +1,34 @@
+AURA R4NK ESPORTS - PROTOTIPO WEB + PANEL ADMINISTRATIVO
+
+ARCHIVOS
+- index.html: sitio público de AURA R4NK.
+- admin.html: interfaz de demostración del panel administrativo.
+- assets/aura-r4nk-logo.png: logo incluido en el prototipo.
+
+CÓMO ABRIR
+Abrí index.html en un navegador. El enlace al pie abre admin.html.
+También podés abrir admin.html directamente.
+
+QUÉ INCLUYE EL PANEL DEMO
+- Resumen de postulaciones.
+- Filtros por nombre, rol y estado.
+- Detalle de postulantes de ejemplo.
+- Acciones de tomar revisión, aprobar y rechazar para Fundador, Manager y RRHH.
+- Matriz de permisos por cargo.
+- Registro local de actividad.
+- Persistencia de datos de demostración en el navegador.
+- Selector de rol para comprobar visualmente los permisos.
+
+IMPORTANTE: NO ES TODAVÍA UN SISTEMA SEGURO NI MULTIUSUARIO.
+El selector de rol es únicamente una herramienta de demostración, no un inicio de sesión. Los datos se guardan en localStorage del navegador y no se comparten con el staff. No cargues postulaciones reales ni información personal real.
+
+PARA CONVERTIRLO EN PRODUCCIÓN FALTA
+1. Backend y base de datos (por ejemplo PostgreSQL).
+2. Autenticación real, sesiones seguras y recuperación de cuenta.
+3. Control de acceso RBAC validado en el servidor para cada endpoint.
+4. Registro de auditoría inmutable en servidor.
+5. API para formularios públicos y panel privado.
+6. Validación de datos, protección anti-spam/rate limiting y políticas de privacidad.
+7. Notificaciones y despliegue con HTTPS y variables secretas.
+
+La interfaz no afirma haber implementado esas capas. El modo demo está rotulado dentro del panel.

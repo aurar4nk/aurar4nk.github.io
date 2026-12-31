@@ -1,0 +1,2 @@
+window.AURA_SUPABASE_URL = "https://TU-PROYECTO.supabase.co";
+window.AURA_SUPABASE_ANON_KEY = "TU_CLAVE_PUBLICA_ANON";
