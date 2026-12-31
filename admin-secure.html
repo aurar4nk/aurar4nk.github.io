@@ -1273,6 +1273,223 @@ async function removeTournamentTeam(id){
   $("teamMsg").textContent="Equipo quitado correctamente.";
 }
 
+// ==========================================
+// PARTIDOS Y RESULTADOS
+// ==========================================
+
+let tournamentMatches = [];
+let selectedMatch = null;
+
+async function loadTournamentMatches(){
+  if(!selectedTournament)return;
+
+  $("matchMsg").textContent="Cargando partidas...";
+
+  const {data,error}=await db.from("tournament_matches")
+    .select("*")
+    .eq("tournament_id",selectedTournament.id)
+    .order("match_number",{ascending:true});
+
+  if(error){
+    $("matchMsg").textContent="Error al cargar partidas: "+error.message;
+    return;
+  }
+
+  tournamentMatches=data||[];
+  drawTournamentMatches();
+  $("matchMsg").textContent=tournamentMatches.length+" partidas.";
+}
+
+function drawTournamentMatches(){
+  $("matchRows").innerHTML=tournamentMatches.map(m=>`
+    <tr>
+      <td>
+        <b>Partida ${m.match_number}</b><br>
+        ${esc(m.title||"")}
+        <br><small>${esc(m.stage||"")}</small>
+      </td>
+      <td>${m.scheduled_at?new Date(m.scheduled_at).toLocaleString():"Sin fecha"}</td>
+      <td>${esc(m.status)}</td>
+      <td>
+        <div class="row">
+          <button type="button" data-results="${m.id}">Resultados</button>
+          <button type="button" class="danger" data-remove-match="${m.id}">Eliminar</button>
+        </div>
+      </td>
+    </tr>
+  `).join("")||'<tr><td colspan="4">Todavía no hay partidas.</td></tr>';
+
+  document.querySelectorAll("[data-results]").forEach(b=>{
+    b.onclick=()=>openMatchResults(b.dataset.results);
+  });
+
+  document.querySelectorAll("[data-remove-match]").forEach(b=>{
+    b.onclick=()=>removeTournamentMatch(b.dataset.removeMatch);
+  });
+}
+
+$("matchF").onsubmit=async e=>{
+  e.preventDefault();
+
+  if(!canManageCompetition()||!selectedTournament)return;
+
+  const number=Number($("matchNumber").value);
+
+  if(!Number.isInteger(number)||number<1){
+    $("matchMsg").textContent="Ingresá un número de partida válido.";
+    return;
+  }
+
+  $("saveMatch").disabled=true;
+
+  try{
+    const {data:userData}=await db.auth.getUser();
+
+    const {error}=await db.from("tournament_matches").insert({
+      tournament_id:selectedTournament.id,
+      match_number:number,
+      title:$("matchTitle").value.trim()||null,
+      stage:$("matchStage").value.trim()||null,
+      scheduled_at:$("matchDate").value
+        ?new Date($("matchDate").value).toISOString()
+        :null,
+      status:"scheduled",
+      created_by:userData.user?.id||null
+    });
+
+    if(error)throw error;
+
+    $("matchF").reset();
+    await loadTournamentMatches();
+    $("matchMsg").textContent="Partida creada correctamente.";
+
+  }catch(error){
+    $("matchMsg").textContent="No se pudo crear la partida: "+error.message;
+  }finally{
+    $("saveMatch").disabled=false;
+  }
+};
+
+async function openMatchResults(id){
+  if(!canManageCompetition())return;
+
+  selectedMatch=tournamentMatches.find(m=>m.id===id);
+  if(!selectedMatch)return;
+
+  $("resultEditorTitle").textContent=
+    "Resultados · Partida "+selectedMatch.match_number;
+
+  $("resultRows").innerHTML="Cargando...";
+
+  $("resultEditor").classList.remove("hidden");
+
+  const eligibleTeams=tournamentTeams.filter(t=>
+    ["registered","confirmed"].includes(t.status)
+  );
+
+  const {data:results,error}=await db.from("tournament_match_results")
+    .select("*")
+    .eq("match_id",id);
+
+  if(error){
+    $("resultRows").innerHTML="Error: "+esc(error.message);
+    return;
+  }
+
+  $("resultRows").innerHTML=eligibleTeams.map(t=>{
+    const r=(results||[]).find(x=>x.team_id===t.id)||{};
+
+    return `
+      <tr data-result-team="${t.id}">
+        <td>${esc(t.team_name)}</td>
+        <td><input type="number" min="1" data-placement value="${r.placement??""}"></td>
+        <td><input type="number" min="0" data-kills value="${r.kills??0}"></td>
+        <td><input type="number" min="0" data-points value="${r.points??0}"></td>
+        <td><input type="number" min="0" step="any" data-score value="${r.score??0}"></td>
+        <td><input type="checkbox" data-winner ${r.is_winner?"checked":""}></td>
+      </tr>
+    `;
+  }).join("")||'<tr><td colspan="6">No hay equipos habilitados para resultados.</td></tr>';
+
+  $("resultEditor").scrollIntoView({behavior:"smooth"});
+}
+
+$("saveResults").onclick=async()=>{
+  if(!canManageCompetition()||!selectedMatch)return;
+
+  const rows=[...$("resultRows").querySelectorAll("[data-result-team]")];
+
+  const payload=rows.map(row=>({
+    match_id:selectedMatch.id,
+    team_id:row.dataset.resultTeam,
+    placement:row.querySelector("[data-placement]").value
+      ?Number(row.querySelector("[data-placement]").value):null,
+    kills:Number(row.querySelector("[data-kills]").value)||0,
+    points:Number(row.querySelector("[data-points]").value)||0,
+    score:Number(row.querySelector("[data-score]").value)||0,
+    is_winner:row.querySelector("[data-winner]").checked
+  }));
+
+  $("saveResults").disabled=true;
+
+  try{
+    if(payload.length){
+      const {error}=await db.from("tournament_match_results")
+        .upsert(payload,{onConflict:"match_id,team_id"});
+
+      if(error)throw error;
+    }
+
+    const {error:matchError}=await db.from("tournament_matches")
+      .update({status:"completed"})
+      .eq("id",selectedMatch.id);
+
+    if(matchError)throw matchError;
+
+    $("matchMsg").textContent="Resultados guardados correctamente.";
+    $("resultEditor").classList.add("hidden");
+    selectedMatch=null;
+
+    await loadTournamentMatches();
+
+  }catch(error){
+    $("matchMsg").textContent="Error al guardar resultados: "+error.message;
+  }finally{
+    $("saveResults").disabled=false;
+  }
+};
+
+$("cancelResults").onclick=()=>{
+  $("resultEditor").classList.add("hidden");
+  selectedMatch=null;
+};
+
+async function removeTournamentMatch(id){
+  if(!canManageCompetition())return;
+
+  const match=tournamentMatches.find(m=>m.id===id);
+  if(!match)return;
+
+  if(!confirm("¿Eliminar la partida "+match.match_number+" y sus resultados?"))return;
+
+  const {error}=await db.from("tournament_matches")
+    .delete()
+    .eq("id",id);
+
+  if(error){
+    $("matchMsg").textContent="No se pudo eliminar: "+error.message;
+    return;
+  }
+
+  $("resultEditor").classList.add("hidden");
+  selectedMatch=null;
+
+  await loadTournamentMatches();
+  $("matchMsg").textContent="Partida eliminada correctamente.";
+};
+
+// FIN DE PARTIDOS Y RESULTADOS
+
 // Inicialización del módulo
 async function initCompetition(){
 if(!canManageCompetition())return;
