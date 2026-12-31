@@ -1,109 +1,701 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AURA R4NK · Admin</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><style>
-body{margin:0;background:#08060b;color:#fff;font:14px system-ui}.wrap{max-width:1050px;margin:auto;padding:22px}.card{background:#15101b;border:1px solid #382344;border-radius:12px;padding:18px;margin:18px 0}.muted{color:#b7aabd}input,select,textarea{background:#09070c;color:#fff;border:1px solid #54346a;border-radius:7px;padding:10px}button{background:#7600ff;color:white;border:0;border-radius:7px;padding:10px 14px;cursor:pointer;font-weight:700}.danger{background:#4b1b2b}.hidden{display:none!important}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.field{display:grid;gap:6px;margin:12px 0}table{width:100%;border-collapse:collapse;min-width:650px}td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:12px}.scroll{overflow:auto}.login{max-width:420px;margin:10vh auto}.pill{padding:4px 8px;border-radius:20px;background:#342143}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}@media(max-width:600px){.grid{grid-template-columns:1fr}}
-</style></head><body><main class="wrap"><h2>AURA <span style="color:#b66aff">R4NK</span> / ADMIN</h2>
-<section id="login" class="card login"><h2>Acceso administrativo</h2><p class="muted">Solo cuentas autorizadas.</p><form id="lf"><label class="field">Correo<input id="email" type="email" required></label><label class="field">Contraseña<input id="pass" type="password" required></label><button>Iniciar sesión</button><p id="loginmsg" class="muted"></p></form></section>
-<section id="panel" class="hidden"><div class="card" id="recruitmentControl">
-  <h2>Estado del reclutamiento</h2>
-  <p id="recruitmentStatus">Comprobando estado...</p>
-  <div class="row">
-    <button id="openRecruitment">ABRIR RECLUTAMIENTO</button>
-    <button id="closeRecruitment" class="danger">CERRAR RECLUTAMIENTO</button>
-  </div>
-  <p id="recruitmentMsg" class="muted"></p>
-</div><div class="card row"><b id="identity"></b><button id="logout">Cerrar sesión</button></div><div class="card"><h2>Postulaciones</h2><div class="row"><input id="q" placeholder="Buscar"><select id="f"><option value="">Todos</option><option>Pendiente</option><option>En revisión</option><option>Aprobado</option><option>Rechazado</option></select><button id="reload">Actualizar</button></div><p id="msg" class="muted"></p><div class="scroll"><table><thead><tr><th>POSTULANTE</th><th>ROL</th><th>EDAD</th><th>PAÍS</th><th>ESTADO</th><th></th></tr></thead><tbody id="rows"></tbody></table></div></div><div class="card"><h2>Detalle</h2><p id="empty" class="muted">Elegí una postulación.</p><div id="detail" class="hidden"><div id="fields" class="grid"></div><label class="field">Nota interna<textarea id="note"></textarea></label><div class="row"><button data-status="En revisión">Tomar revisión</button><button data-status="Aprobado">Aprobar</button><button class="danger" data-status="Rechazado">Rechazar</button></div></div></div></section></main>
+
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AURA R4NK · Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+body{margin:0;background:#08060b;color:#fff;font:14px system-ui}
+.wrap{max-width:1050px;margin:auto;padding:22px}
+.card{background:#15101b;border:1px solid #382344;border-radius:12px;padding:18px;margin:18px 0}
+.muted{color:#b7aabd}
+input,select,textarea{background:#09070c;color:#fff;border:1px solid #54346a;border-radius:7px;padding:10px;width:100%;box-sizing:border-box}
+button{background:#7600ff;color:white;border:0;border-radius:7px;padding:10px 14px;cursor:pointer;font-weight:700}
+button:disabled{opacity:.5;cursor:not-allowed}
+.danger{background:#4b1b2b}
+.secondary{background:#342143}
+.hidden{display:none!important}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.field{display:grid;gap:6px;margin:12px 0}
+table{width:100%;border-collapse:collapse;min-width:650px}
+td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:12px}
+.scroll{overflow:auto}
+.login{max-width:420px;margin:10vh auto}
+.pill{padding:4px 8px;border-radius:20px;background:#342143}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.section-title{color:#c58aff}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.wrap{padding:12px}}
+</style>
+</head>
+
+<body>
+<main class="wrap">
+<h2>AURA <span style="color:#b66aff">R4NK</span> / ADMIN</h2>
+
+<section id="login" class="card login">
+<h2>Acceso administrativo</h2>
+<p class="muted">Solo cuentas autorizadas.</p>
+<form id="lf">
+<label class="field">Correo<input id="email" type="email" required></label>
+<label class="field">Contraseña<input id="pass" type="password" required></label>
+<button>Iniciar sesión</button>
+<p id="loginmsg" class="muted"></p>
+</form>
+</section>
+
+<section id="panel" class="hidden">
+
+<div class="card row">
+<b id="identity"></b>
+<button id="logout">Cerrar sesión</button>
+</div>
+
+<!-- RECLUTAMIENTO -->
+<div class="card" id="recruitmentControl">
+<h2>Estado del reclutamiento</h2>
+<p id="recruitmentStatus">Comprobando estado...</p>
+<div class="row">
+<button id="openRecruitment">ABRIR RECLUTAMIENTO</button>
+<button id="closeRecruitment" class="danger">CERRAR RECLUTAMIENTO</button>
+</div>
+<p id="recruitmentMsg" class="muted"></p>
+</div>
+
+<!-- GESTION DE JUGADORES -->
+<div class="card hidden" id="playersModule">
+<h2 class="section-title">Gestión de jugadores</h2>
+<p class="muted">Administración del Clan, División Competitiva y Roster A4K.</p>
+
+<div class="row">
+<button id="newPlayer">+ Registrar jugador</button>
+<button id="refreshPlayers" class="secondary">Actualizar lista</button>
+</div>
+
+<p id="playerMsg" class="muted"></p>
+
+<div id="playerForm" class="hidden">
+<hr>
+<h3 id="playerFormTitle">Nuevo jugador</h3>
+
+<form id="pf">
+<input type="hidden" id="playerId">
+
+<div class="grid">
+<label class="field">Nickname *
+<input id="pNickname" required maxlength="60"></label>
+
+<label class="field">Nombre real
+<input id="pFullName" maxlength="100"></label>
+
+<label class="field">ID de Free Fire
+<input id="pUID" maxlength="40"></label>
+
+<label class="field">Edad
+<input id="pAge" type="number" min="13" max="99"></label>
+
+<label class="field">País
+<input id="pCountry" maxlength="60"></label>
+
+<label class="field">Rol de juego
+<select id="pRole">
+<option value="">Sin especificar</option>
+<option>IGL</option>
+<option>Rusher</option>
+<option>Fragger</option>
+<option>Support</option>
+<option>Sniper</option>
+<option>Jugador flexible</option>
+</select>
+</label>
+
+<label class="field">División *
+<select id="pDivision" required></select>
+</label>
+
+<label class="field">Estado
+<select id="pStatus">
+<option value="active">Activo</option>
+<option value="inactive">Inactivo / Baja</option>
+<option value="suspended">Suspendido</option>
+</select>
+</label>
+</div>
+
+<label class="field">Notas internas
+<textarea id="pNotes" rows="3"></textarea>
+</label>
+
+<div class="row">
+<button id="savePlayer" type="submit">Guardar jugador</button>
+<button type="button" id="cancelPlayer" class="secondary">Cancelar</button>
+</div>
+</form>
+</div>
+
+<hr>
+
+<h3>Plantilla de jugadores</h3>
+<div class="grid">
+<label class="field">Buscar jugador
+<input id="playerSearch" placeholder="Nickname o ID">
+</label>
+<label class="field">Filtrar por división
+<select id="divisionFilter">
+<option value="">Todas las divisiones</option>
+</select>
+</label>
+</div>
+
+<div class="scroll">
+<table>
+<thead>
+<tr>
+<th>JUGADOR</th>
+<th>DIVISIÓN</th>
+<th>ROL</th>
+<th>ESTADO</th>
+<th>ACCIONES</th>
+</tr>
+</thead>
+<tbody id="playerRows"></tbody>
+</table>
+</div>
+
+<div id="historyBox" class="hidden">
+<hr>
+<h3>Historial del jugador</h3>
+<p id="historyTitle" class="muted"></p>
+<div id="historyList"></div>
+</div>
+</div>
+
+<!-- POSTULACIONES -->
+<div class="card">
+<h2>Postulaciones</h2>
+<div class="row">
+<input id="q" placeholder="Buscar">
+<select id="f">
+<option value="">Todos</option>
+<option>Pendiente</option>
+<option>En revisión</option>
+<option>Aprobado</option>
+<option>Rechazado</option>
+</select>
+<button id="reload">Actualizar</button>
+</div>
+<p id="msg" class="muted"></p>
+<div class="scroll">
+<table>
+<thead>
+<tr>
+<th>POSTULANTE</th>
+<th>ROL</th>
+<th>EDAD</th>
+<th>PAÍS</th>
+<th>ESTADO</th>
+<th></th>
+</tr>
+</thead>
+<tbody id="rows"></tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h2>Detalle de postulación</h2>
+<p id="empty" class="muted">Elegí una postulación.</p>
+<div id="detail" class="hidden">
+<div id="fields" class="grid"></div>
+<label class="field">Nota interna<textarea id="note"></textarea></label>
+<div class="row">
+<button data-status="En revisión">Tomar revisión</button>
+<button data-status="Aprobado">Aprobar</button>
+<button class="danger" data-status="Rechazado">Rechazar</button>
+</div>
+</div>
+</div>
+
+</section>
+</main>
+
 <script>
-const ready=window.AURA_SUPABASE_URL&&!window.AURA_SUPABASE_URL.includes("TU-PROYECTO")&&window.AURA_SUPABASE_ANON_KEY&&!window.AURA_SUPABASE_ANON_KEY.includes("TU_CLAVE");
-const $=x=>document.getElementById(x);let db,profile,records=[],chosen;
-const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function start(){if(!ready){$("loginmsg").textContent="Configurá config.js antes de iniciar.";return}db=window.supabase.createClient(AURA_SUPABASE_URL,AURA_SUPABASE_ANON_KEY);const {data:{session}}=await db.auth.getSession();if(session)await enter(session.user)}
+const ready=window.AURA_SUPABASE_URL &&
+!window.AURA_SUPABASE_URL.includes("TU-PROYECTO") &&
+window.AURA_SUPABASE_ANON_KEY &&
+!window.AURA_SUPABASE_ANON_KEY.includes("TU_CLAVE");
 
-async function enter(user) {
-  $("loginmsg").textContent = "Verificando permisos...";
+const $=x=>document.getElementById(x);
+let db,profile,records=[],chosen;
+let players=[],divisions=[],editingPlayer=null;
 
-  const { data, error } = await db
-    .from("staff_profiles")
-    .select("user_id, display_name, role, active")
-    .eq("user_id", user.id)
-    .maybeSingle();
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
 
-  if (error) {
-    $("loginmsg").textContent =
-      "Error de Supabase: " + error.message +
-      " | Código: " + error.code;
-    return;
-  }
-
-  if (!data) {
-    $("loginmsg").textContent =
-      "Perfil no encontrado para: " + user.id;
-    return;
-  }
-
-  if (data.active !== true) {
-    $("loginmsg").textContent = "La cuenta está inactiva.";
-    return;
-  }
-
-  profile = data;
-  $("login").classList.add("hidden");
-  $("panel").classList.remove("hidden");
-  $("identity").textContent =
-    data.display_name + " · " + data.role;
-
-    await load();
-  await loadRecruitmentStatus();
+async function start(){
+if(!ready){
+$("loginmsg").textContent="Configurá config.js antes de iniciar.";
+return;
+}
+db=window.supabase.createClient(AURA_SUPABASE_URL,AURA_SUPABASE_ANON_KEY);
+const {data:{session}}=await db.auth.getSession();
+if(session)await enter(session.user);
 }
 
-async function loadRecruitmentStatus() {
-  $("recruitmentStatus").textContent = "Comprobando estado...";
+async function enter(user){
+$("loginmsg").textContent="Verificando permisos...";
 
-  const { data, error } = await db.rpc("get_recruitment_status");
+const {data,error}=await db.from("staff_profiles")
+.select("user_id,display_name,role,active")
+.eq("user_id",user.id).maybeSingle();
 
-  if (error) {
-    $("recruitmentStatus").textContent = "No se pudo consultar el estado.";
-    $("recruitmentMsg").textContent = error.message;
-    return;
-  }
-
-  const result = Array.isArray(data) ? data[0] : data;
-  const isOpen = typeof result === "boolean"
-    ? result
-    : result?.is_open;
-
-  $("recruitmentStatus").textContent =
-    isOpen ? "RECLUTAMIENTO ABIERTO" : "RECLUTAMIENTO CERRADO";
-
-  $("recruitmentMsg").textContent = "";
+if(error){
+$("loginmsg").textContent="Error de Supabase: "+error.message+" | Código: "+error.code;
+return;
+}
+if(!data){
+$("loginmsg").textContent="Perfil no encontrado para: "+user.id;
+return;
+}
+if(data.active!==true){
+$("loginmsg").textContent="La cuenta está inactiva.";
+return;
 }
 
-async function setRecruitmentStatus(isOpen) {
-  const action = isOpen ? "abrir" : "cerrar";
+profile=data;
+$("login").classList.add("hidden");
+$("panel").classList.remove("hidden");
+$("identity").textContent=data.display_name+" · "+data.role;
 
-  if (!confirm(`¿Confirmás ${action} el reclutamiento?`)) return;
-
-  $("recruitmentMsg").textContent = "Guardando cambios...";
-
-  const { error } = await db.rpc("set_recruitment_status", {
-    p_is_open: isOpen
-  });
-
-  if (error) {
-    $("recruitmentMsg").textContent =
-      "No se pudo cambiar el estado: " + error.message;
-    return;
-  }
-
-  await loadRecruitmentStatus();
-  $("recruitmentMsg").textContent = "Estado actualizado correctamente.";
+if(["founder","manager"].includes(data.role)){
+$("playersModule").classList.remove("hidden");
+await loadDivisions();
+await loadPlayers();
 }
 
-$("openRecruitment").onclick = () => setRecruitmentStatus(true);
-$("closeRecruitment").onclick = () => setRecruitmentStatus(false);
-  $("lf").onsubmit=async e=>{e.preventDefault();if(!ready)return;const {data,error}=await db.auth.signInWithPassword({email:$("email").value,password:$("pass").value});if(error){$("loginmsg").textContent="No se pudo iniciar sesión.";return}await enter(data.user)};
-$("logout").onclick=async()=>{await db.auth.signOut();location.reload()};
-async function load(){const {data,error}=await db.from("recruitment_applications").select("*").order("created_at",{ascending:false});if(error){$("msg").textContent="Error de acceso: "+error.message;return}records=data||[];draw()}
-function draw(){let term=$("q").value.toLowerCase(),filter=$("f").value;let a=records.filter(x=>(x.full_name+" "+x.nickname).toLowerCase().includes(term)&&(!filter||x.status===filter));$("rows").innerHTML=a.map(x=>`<tr><td><b>${esc(x.full_name)}</b><br>${esc(x.nickname)}</td><td>${esc(x.requested_role)}</td><td>${x.age}</td><td>${esc(x.country)}</td><td><span class="pill">${esc(x.status)}</span></td><td><button data-id="${x.id}">Abrir</button></td></tr>`).join("")||'<tr><td colspan="6">Sin resultados.</td></tr>';$("msg").textContent=a.length+" postulaciones";document.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>openRecord(b.dataset.id))}
-function openRecord(id){chosen=records.find(x=>x.id===id);$("empty").classList.add("hidden");$("detail").classList.remove("hidden");let pairs=[["Nombre",chosen.full_name],["Nickname",chosen.nickname],["Edad",chosen.age],["ID",chosen.player_id],["País",chosen.country],["Rol",chosen.requested_role],["Discord",chosen.discord],["Disponibilidad",chosen.availability],["Experiencia",chosen.experience],["Presentación",chosen.presentation]];$("fields").innerHTML=pairs.map(([k,v])=>`<div><small class="muted">${k}</small><br><b>${esc(v||"No informado")}</b></div>`).join("");$("note").value=chosen.decision_note||""}
-document.querySelectorAll("[data-status]").forEach(b=>b.onclick=async()=>{if(!chosen)return;if(!confirm("Confirmar estado: "+b.dataset.status+"?"))return;const {data:{user}}=await db.auth.getUser();const {error}=await db.from("recruitment_applications").update({status:b.dataset.status,reviewer_id:user.id,reviewed_at:new Date().toISOString(),decision_note:$("note").value}).eq("id",chosen.id);if(error){alert(error.message);return}await db.from("admin_audit").insert({actor_id:user.id,action:b.dataset.status+": "+chosen.nickname,application_id:chosen.id});chosen=null;$("detail").classList.add("hidden");$("empty").classList.remove("hidden");await load();alert("Decisión guardada.")});
-$("q").oninput=draw;$("f").onchange=draw;$("reload").onclick=load;start();
-</script></body></html>
+await load();
+await loadRecruitmentStatus();
+}
+
+async function loadRecruitmentStatus(){
+$("recruitmentStatus").textContent="Comprobando estado...";
+const {data,error}=await db.rpc("get_recruitment_status");
+
+if(error){
+$("recruitmentStatus").textContent="No se pudo consultar el estado.";
+$("recruitmentMsg").textContent=error.message;
+return;
+}
+
+const result=Array.isArray(data)?data[0]:data;
+const isOpen=typeof result==="boolean"?result:result?.is_open;
+
+$("recruitmentStatus").textContent=
+isOpen?"RECLUTAMIENTO ABIERTO":"RECLUTAMIENTO CERRADO";
+$("recruitmentMsg").textContent="";
+}
+
+async function setRecruitmentStatus(isOpen){
+const action=isOpen?"abrir":"cerrar";
+if(!confirm("¿Confirmás "+action+" el reclutamiento?"))return;
+
+$("recruitmentMsg").textContent="Guardando cambios...";
+const {error}=await db.rpc("set_recruitment_status",{p_is_open:isOpen});
+
+if(error){
+$("recruitmentMsg").textContent="No se pudo cambiar el estado: "+error.message;
+return;
+}
+await loadRecruitmentStatus();
+$("recruitmentMsg").textContent="Estado actualizado correctamente.";
+}
+
+$("openRecruitment").onclick=()=>setRecruitmentStatus(true);
+$("closeRecruitment").onclick=()=>setRecruitmentStatus(false);
+
+$("lf").onsubmit=async e=>{
+e.preventDefault();
+if(!ready)return;
+const {data,error}=await db.auth.signInWithPassword({
+email:$("email").value,
+password:$("pass").value
+});
+if(error){
+$("loginmsg").textContent="No se pudo iniciar sesión.";
+return;
+}
+await enter(data.user);
+};
+
+$("logout").onclick=async()=>{
+await db.auth.signOut();
+location.reload();
+};
+
+// ==================================
+// MODULO DE JUGADORES
+// ==================================
+
+async function loadDivisions(){
+const {data,error}=await db.from("divisions")
+.select("id,name,slug,is_private,active")
+.eq("active",true)
+.order("name");
+
+if(error){
+$("playerMsg").textContent="Error al cargar divisiones: "+error.message;
+return;
+}
+
+divisions=data||[];
+
+$("pDivision").innerHTML=divisions.map(d=>
+`<option value="${d.id}">${esc(d.name)}</option>`
+).join("");
+
+$("divisionFilter").innerHTML=
+'<option value="">Todas las divisiones</option>'+
+divisions.map(d=>
+`<option value="${d.id}">${esc(d.name)}</option>`
+).join("");
+}
+
+async function loadPlayers(){
+$("playerMsg").textContent="Cargando jugadores...";
+
+const {data,error}=await db.from("players")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error){
+$("playerMsg").textContent="Error al cargar jugadores: "+error.message;
+return;
+}
+
+players=data||[];
+drawPlayers();
+$("playerMsg").textContent=players.length+" jugadores registrados.";
+}
+
+function drawPlayers(){
+const term=$("playerSearch").value.toLowerCase();
+const filter=$("divisionFilter").value;
+
+const filtered=players.filter(p=>{
+const text=(p.nickname+" "+(p.full_name||"")+" "+(p.game_uid||"")).toLowerCase();
+return text.includes(term)&&(!filter||p.division_id===filter);
+});
+
+$("playerRows").innerHTML=filtered.map(p=>{
+const division=divisions.find(d=>d.id===p.division_id);
+const statusLabel={
+active:"Activo",
+inactive:"Inactivo",
+suspended:"Suspendido"
+}[p.status]||p.status;
+
+return `<tr>
+<td><b>${esc(p.nickname)}</b><br><small>${esc(p.game_uid||"Sin ID")}</small></td>
+<td>${esc(division?.name||"Sin división")}</td>
+<td>${esc(p.game_role||"Sin rol")}</td>
+<td><span class="pill">${esc(statusLabel)}</span></td>
+<td>
+<button data-edit-player="${p.id}">Editar</button>
+<button class="secondary" data-history-player="${p.id}">Historial</button>
+</td>
+</tr>`;
+}).join("")||'<tr><td colspan="5">No hay jugadores registrados.</td></tr>';
+
+document.querySelectorAll("[data-edit-player]").forEach(b=>{
+b.onclick=()=>editPlayer(b.dataset.editPlayer);
+});
+document.querySelectorAll("[data-history-player]").forEach(b=>{
+b.onclick=()=>showHistory(b.dataset.historyPlayer);
+});
+}
+
+function resetPlayerForm(){
+$("pf").reset();
+$("playerId").value="";
+editingPlayer=null;
+$("playerFormTitle").textContent="Nuevo jugador";
+$("savePlayer").textContent="Guardar jugador";
+}
+
+function openPlayerForm(){
+resetPlayerForm();
+$("playerForm").classList.remove("hidden");
+$("historyBox").classList.add("hidden");
+$("playerForm").scrollIntoView({behavior:"smooth"});
+}
+
+function editPlayer(id){
+const p=players.find(x=>x.id===id);
+if(!p)return;
+
+editingPlayer=p;
+$("playerId").value=p.id;
+$("pNickname").value=p.nickname||"";
+$("pFullName").value=p.full_name||"";
+$("pUID").value=p.game_uid||"";
+$("pAge").value=p.age??"";
+$("pCountry").value=p.country||"";
+$("pRole").value=p.game_role||"";
+$("pDivision").value=p.division_id;
+$("pStatus").value=p.status;
+$("pNotes").value=p.notes||"";
+
+$("playerFormTitle").textContent="Editar jugador";
+$("savePlayer").textContent="Guardar cambios";
+$("playerForm").classList.remove("hidden");
+$("historyBox").classList.add("hidden");
+$("playerForm").scrollIntoView({behavior:"smooth"});
+}
+
+$("newPlayer").onclick=openPlayerForm;
+$("cancelPlayer").onclick=()=>{
+$("playerForm").classList.add("hidden");
+resetPlayerForm();
+};
+
+$("pf").onsubmit=async e=>{
+e.preventDefault();
+
+const nickname=$("pNickname").value.trim();
+const age=$("pAge").value===""?null:Number($("pAge").value);
+
+if(!nickname){
+alert("El nickname es obligatorio.");
+return;
+}
+if(age!==null&&(!Number.isInteger(age)||age<13||age>99)){
+alert("La edad debe estar entre 13 y 99 años.");
+return;
+}
+
+const payload={
+nickname,
+full_name:$("pFullName").value.trim()||null,
+game_uid:$("pUID").value.trim()||null,
+age,
+country:$("pCountry").value.trim()||null,
+game_role:$("pRole").value||null,
+division_id:$("pDivision").value,
+status:$("pStatus").value,
+notes:$("pNotes").value.trim()||null
+};
+
+$("savePlayer").disabled=true;
+$("playerMsg").textContent="Guardando jugador...";
+
+try{
+const {data:{user}}=await db.auth.getUser();
+
+if(editingPlayer){
+const old=editingPlayer;
+const {error}=await db.from("players")
+.update(payload).eq("id",old.id);
+
+if(error)throw error;
+
+let action="Edición de ficha";
+if(old.division_id!==payload.division_id)action="Cambio de división";
+if(old.status!==payload.status)action="Cambio de estado";
+
+const {error:historyError}=await db.from("player_history").insert({
+player_id:old.id,
+previous_division_id:old.division_id,
+new_division_id:payload.division_id,
+action,
+details:"Actualización de ficha de "+nickname,
+actor_id:user.id
+});
+
+if(historyError){
+alert("El jugador se actualizó, pero no se pudo guardar el historial: "+historyError.message);
+}
+}else{
+const {data,error}=await db.from("players")
+.insert({...payload,created_by:user.id})
+.select()
+.single();
+
+if(error)throw error;
+
+const {error:historyError}=await db.from("player_history").insert({
+player_id:data.id,
+previous_division_id:null,
+new_division_id:payload.division_id,
+action:"Alta de jugador",
+details:"Ingreso de "+nickname,
+actor_id:user.id
+});
+
+if(historyError){
+alert("El jugador se registró, pero no se pudo guardar el historial: "+historyError.message);
+}
+}
+
+$("playerForm").classList.add("hidden");
+resetPlayerForm();
+await loadPlayers();
+
+}catch(error){
+$("playerMsg").textContent="No se pudo guardar: "+error.message;
+}finally{
+$("savePlayer").disabled=false;
+}
+};
+
+async function showHistory(id){
+const p=players.find(x=>x.id===id);
+if(!p)return;
+
+$("historyBox").classList.remove("hidden");
+$("historyTitle").textContent="Historial de "+p.nickname;
+$("historyList").textContent="Cargando historial...";
+
+const {data,error}=await db.from("player_history")
+.select("*")
+.eq("player_id",id)
+.order("created_at",{ascending:false});
+
+if(error){
+$("historyList").textContent="No se pudo cargar: "+error.message;
+return;
+}
+
+$("historyList").innerHTML=(data||[]).map(h=>`
+<div class="card">
+<b>${esc(h.action)}</b>
+<p>${esc(h.details||"Sin detalles")}</p>
+<small class="muted">${h.created_at?new Date(h.created_at).toLocaleString("es-AR"):"Fecha no disponible"}</small>
+</div>
+`).join("")||'<p class="muted">Todavía no hay movimientos registrados.</p>';
+
+$("historyBox").scrollIntoView({behavior:"smooth"});
+}
+
+$("refreshPlayers").onclick=async()=>{
+await loadDivisions();
+await loadPlayers();
+};
+$("playerSearch").oninput=drawPlayers;
+$("divisionFilter").onchange=drawPlayers;
+
+// ==================================
+// POSTULACIONES
+// ==================================
+
+async function load(){
+const {data,error}=await db.from("recruitment_applications")
+.select("*").order("created_at",{ascending:false});
+
+if(error){
+$("msg").textContent="Error de acceso: "+error.message;
+return;
+}
+records=data||[];
+draw();
+}
+
+function draw(){
+let term=$("q").value.toLowerCase();
+let filter=$("f").value;
+
+let a=records.filter(x=>
+(x.full_name+" "+x.nickname).toLowerCase().includes(term)&&
+(!filter||x.status===filter)
+);
+
+$("rows").innerHTML=a.map(x=>`
+<tr>
+<td><b>${esc(x.full_name)}</b><br>${esc(x.nickname)}</td>
+<td>${esc(x.requested_role)}</td>
+<td>${x.age}</td>
+<td>${esc(x.country)}</td>
+<td><span class="pill">${esc(x.status)}</span></td>
+<td><button data-id="${x.id}">Abrir</button></td>
+</tr>
+`).join("")||'<tr><td colspan="6">Sin resultados.</td></tr>';
+
+$("msg").textContent=a.length+" postulaciones";
+
+document.querySelectorAll("[data-id]").forEach(b=>{
+b.onclick=()=>openRecord(b.dataset.id);
+});
+}
+
+function openRecord(id){
+chosen=records.find(x=>x.id===id);
+if(!chosen)return;
+
+$("empty").classList.add("hidden");
+$("detail").classList.remove("hidden");
+
+let pairs=[
+["Nombre",chosen.full_name],
+["Nickname",chosen.nickname],
+["Edad",chosen.age],
+["ID",chosen.player_id],
+["País",chosen.country],
+["Rol",chosen.requested_role],
+["Discord",chosen.discord],
+["Disponibilidad",chosen.availability],
+["Experiencia",chosen.experience],
+["Presentación",chosen.presentation]
+];
+
+$("fields").innerHTML=pairs.map(([k,v])=>
+`<div><small class="muted">${k}</small><br><b>${esc(v||"No informado")}</b></div>`
+).join("");
+
+$("note").value=chosen.decision_note||"";
+}
+
+document.querySelectorAll("[data-status]").forEach(b=>{
+b.onclick=async()=>{
+if(!chosen)return;
+if(!confirm("Confirmar estado: "+b.dataset.status+"?"))return;
+
+const {data:{user}}=await db.auth.getUser();
+
+const {error}=await db.from("recruitment_applications")
+.update({
+status:b.dataset.status,
+reviewer_id:user.id,
+reviewed_at:new Date().toISOString(),
+decision_note:$("note").value
+})
+.eq("id",chosen.id);
+
+if(error){
+alert(error.message);
+return;
+}
+
+await db.from("admin_audit").insert({
+actor_id:user.id,
+action:b.dataset.status+": "+chosen.nickname,
+application_id:chosen.id
+});
+
+chosen=null;
+$("detail").classList.add("hidden");
+$("empty").classList.remove("hidden");
+await load();
+alert("Decisión guardada.");
+};
+});
+
+$("q").oninput=draw;
+$("f").onchange=draw;
+$("reload").onclick=load;
+
+start();
+</script>
+</body>
+</html>
