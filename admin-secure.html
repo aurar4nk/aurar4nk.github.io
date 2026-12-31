@@ -377,8 +377,6 @@ db=window.supabase.createClient(AURA_SUPABASE_URL,AURA_SUPABASE_ANON_KEY);
 const {data:{session}}=await db.auth.getSession();
 if(session)await enter(session.user);
 }
-
-async function enter(user){
 async function enter(user){
 $("loginmsg").textContent="Verificando permisos...";
 try{
