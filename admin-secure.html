@@ -582,9 +582,145 @@ $("historyBox").scrollIntoView({behavior:"smooth"});
 $("refreshPlayers").onclick=async()=>{
 await loadDivisions();
 await loadPlayers();
+await initCompetition();
 };
 $("playerSearch").oninput=drawPlayers;
 $("divisionFilter").onchange=drawPlayers;
+
+<!-- MODULO DE COMPETICION -->
+<div class="card hidden" id="competitionModule">
+<h2 class="section-title">Gestión de competición</h2>
+<p class="muted">Administración de torneos y equipos participantes.</p>
+
+<h3>Torneos</h3>
+<button id="newTournament">+ Crear torneo</button>
+<p id="tournamentMsg" class="muted"></p>
+
+<div id="tournamentForm" class="hidden">
+<hr>
+<h3 id="tournamentFormTitle">Nuevo torneo</h3>
+<form id="tf">
+<input type="hidden" id="tournamentId">
+
+<div class="grid">
+<label class="field">Nombre del torneo *
+<input id="tName" required maxlength="100"></label>
+
+<label class="field">Modo de juego
+<select id="tMode">
+<option value="">Sin especificar</option>
+<option>Battle Royale</option>
+<option>Clash Squad</option>
+<option>Mixto</option>
+</select></label>
+
+<label class="field">Formato
+<select id="tFormat">
+<option value="">Sin especificar</option>
+<option>Individual</option>
+<option>Dúos</option>
+<option>Escuadras</option>
+<option>Liga</option>
+<option>Eliminación directa</option>
+<option>Todos contra todos</option>
+</select></label>
+
+<label class="field">Estado
+<select id="tStatus">
+<option value="draft">Borrador</option>
+<option value="registration">Inscripciones abiertas</option>
+<option value="in_progress">En curso</option>
+<option value="completed">Finalizado</option>
+<option value="cancelled">Cancelado</option>
+</select></label>
+
+<label class="field">Fecha de inicio
+<input id="tStart" type="date"></label>
+
+<label class="field">Fecha de finalización
+<input id="tEnd" type="date"></label>
+</div>
+
+<label class="field">Descripción
+<textarea id="tDescription" rows="3"></textarea></label>
+
+<label class="field">Reglamento
+<textarea id="tRules" rows="4"></textarea></label>
+
+<div class="row">
+<button id="saveTournament" type="submit">Guardar torneo</button>
+<button type="button" id="cancelTournament" class="secondary">Cancelar</button>
+</div>
+</form>
+</div>
+
+<div class="scroll">
+<table>
+<thead>
+<tr>
+<th>TORNEO</th>
+<th>MODO</th>
+<th>ESTADO</th>
+<th>ACCIONES</th>
+</tr>
+</thead>
+<tbody id="tournamentRows"></tbody>
+</table>
+</div>
+
+<div id="teamSection" class="hidden">
+<hr>
+<h3 id="selectedTournamentTitle">Equipos participantes</h3>
+
+<button id="newTeam">+ Inscribir equipo</button>
+<p id="teamMsg" class="muted"></p>
+
+<div id="teamForm" class="hidden">
+<form id="teamF">
+<div class="grid">
+<label class="field">Nombre del equipo *
+<input id="teamName" required maxlength="100"></label>
+
+<label class="field">Tag
+<input id="teamTag" maxlength="15"></label>
+
+<label class="field">División
+<select id="teamDivision">
+<option value="">Sin división</option>
+</select></label>
+
+<label class="field">Capitán
+<select id="teamCaptain">
+<option value="">Sin asignar</option>
+</select></label>
+</div>
+
+<label class="field">Observaciones
+<textarea id="teamNotes" rows="2"></textarea></label>
+
+<div class="row">
+<button id="saveTeam" type="submit">Inscribir equipo</button>
+<button type="button" id="cancelTeam" class="secondary">Cancelar</button>
+</div>
+</form>
+</div>
+
+<div class="scroll">
+<table>
+<thead>
+<tr>
+<th>EQUIPO</th>
+<th>DIVISIÓN</th>
+<th>CAPITÁN</th>
+<th>ESTADO</th>
+<th>ACCIÓN</th>
+</tr>
+</thead>
+<tbody id="teamRows"></tbody>
+</table>
+</div>
+</div>
+</div>
 
 // ==================================
 // POSTULACIONES
@@ -696,6 +832,307 @@ $("f").onchange=draw;
 $("reload").onclick=load;
 
 start();
+  
+// ==================================
+// MODULO DE COMPETICION
+// ==================================
+
+let tournaments = [];
+let tournamentTeams = [];
+let selectedTournament = null;
+let editingTournament = null;
+
+function canManageCompetition(){
+return ["founder","manager"].includes(profile?.role);
+}
+
+async function loadTournaments(){
+$("tournamentMsg").textContent="Cargando torneos...";
+
+const {data,error}=await db.from("tournaments")
+.select("*")
+.order("created_at",{ascending:false});
+
+if(error){
+$("tournamentMsg").textContent="Error: "+error.message;
+return;
+}
+
+tournaments=data||[];
+drawTournaments();
+$("tournamentMsg").textContent=tournaments.length+" torneos registrados.";
+}
+
+function drawTournaments(){
+const labels={
+draft:"Borrador",
+registration:"Inscripciones abiertas",
+in_progress:"En curso",
+completed:"Finalizado",
+cancelled:"Cancelado"
+};
+
+$("tournamentRows").innerHTML=tournaments.map(t=>`
+<tr>
+<td><b>${esc(t.name)}</b><br><small>${esc(t.game_mode||"Sin modo")}</small></td>
+<td>${esc(t.format||"Sin formato")}</td>
+<td><span class="pill">${labels[t.status]||esc(t.status)}</span></td>
+<td>
+<button data-edit-tournament="${t.id}">Editar</button>
+<button class="secondary" data-open-tournament="${t.id}">Equipos</button>
+</td>
+</tr>
+`).join("")||'<tr><td colspan="4">Todavía no hay torneos.</td></tr>';
+
+document.querySelectorAll("[data-edit-tournament]").forEach(b=>{
+b.onclick=()=>editTournament(b.dataset.editTournament);
+});
+
+document.querySelectorAll("[data-open-tournament]").forEach(b=>{
+b.onclick=()=>openTournamentTeams(b.dataset.openTournament);
+});
+}
+
+function resetTournamentForm(){
+$("tf").reset();
+$("tournamentId").value="";
+editingTournament=null;
+$("tournamentFormTitle").textContent="Nuevo torneo";
+$("saveTournament").textContent="Guardar torneo";
+}
+
+$("newTournament").onclick=()=>{
+resetTournamentForm();
+$("tournamentForm").classList.remove("hidden");
+$("tournamentForm").scrollIntoView({behavior:"smooth"});
+};
+
+$("cancelTournament").onclick=()=>{
+$("tournamentForm").classList.add("hidden");
+resetTournamentForm();
+};
+
+function editTournament(id){
+const t=tournaments.find(x=>x.id===id);
+if(!t)return;
+
+editingTournament=t;
+$("tournamentId").value=t.id;
+$("tName").value=t.name||"";
+$("tMode").value=t.game_mode||"";
+$("tFormat").value=t.format||"";
+$("tStatus").value=t.status;
+$("tStart").value=t.start_date?.slice(0,10)||"";
+$("tEnd").value=t.end_date?.slice(0,10)||"";
+$("tDescription").value=t.description||"";
+$("tRules").value=t.rules||"";
+
+$("tournamentFormTitle").textContent="Editar torneo";
+$("saveTournament").textContent="Guardar cambios";
+$("tournamentForm").classList.remove("hidden");
+$("tournamentForm").scrollIntoView({behavior:"smooth"});
+}
+
+$("tf").onsubmit=async e=>{
+e.preventDefault();
+
+if(!canManageCompetition())return;
+
+const start=$("tStart").value;
+const end=$("tEnd").value;
+
+if(start&&end&&end<start){
+alert("La fecha de finalización no puede ser anterior al inicio.");
+return;
+}
+
+const payload={
+name:$("tName").value.trim(),
+game_mode:$("tMode").value||null,
+format:$("tFormat").value||null,
+status:$("tStatus").value,
+start_date:start?new Date(start+"T00:00:00").toISOString():null,
+end_date:end?new Date(end+"T00:00:00").toISOString():null,
+description:$("tDescription").value.trim()||null,
+rules:$("tRules").value.trim()||null,
+updated_at:new Date().toISOString()
+};
+
+$("saveTournament").disabled=true;
+
+try{
+let result;
+
+if(editingTournament){
+result=await db.from("tournaments")
+.update(payload)
+.eq("id",editingTournament.id);
+}else{
+const {data:{user}}=await db.auth.getUser();
+result=await db.from("tournaments")
+.insert({...payload,created_by:user.id});
+}
+
+if(result.error)throw result.error;
+
+$("tournamentForm").classList.add("hidden");
+resetTournamentForm();
+await loadTournaments();
+
+}catch(error){
+$("tournamentMsg").textContent="No se pudo guardar: "+error.message;
+}finally{
+$("saveTournament").disabled=false;
+}
+};
+
+async function openTournamentTeams(id){
+selectedTournament=tournaments.find(t=>t.id===id);
+if(!selectedTournament)return;
+
+$("selectedTournamentTitle").textContent=
+"Equipos participantes · "+selectedTournament.name;
+
+$("teamSection").classList.remove("hidden");
+$("teamForm").classList.add("hidden");
+$("teamMsg").textContent="";
+
+$("teamDivision").innerHTML=
+'<option value="">Sin división</option>'+
+divisions.map(d=>
+`<option value="${d.id}">${esc(d.name)}</option>`
+).join("");
+
+$("teamCaptain").innerHTML=
+'<option value="">Sin asignar</option>'+
+players.filter(p=>p.status==="active").map(p=>
+`<option value="${p.id}">${esc(p.nickname)}</option>`
+).join("");
+
+await loadTournamentTeams();
+$("teamSection").scrollIntoView({behavior:"smooth"});
+}
+
+async function loadTournamentTeams(){
+if(!selectedTournament)return;
+
+$("teamMsg").textContent="Cargando equipos...";
+
+const {data,error}=await db.from("tournament_teams")
+.select("*")
+.eq("tournament_id",selectedTournament.id)
+.order("created_at",{ascending:true});
+
+if(error){
+$("teamMsg").textContent="Error: "+error.message;
+return;
+}
+
+tournamentTeams=data||[];
+drawTournamentTeams();
+$("teamMsg").textContent=tournamentTeams.length+" equipos inscritos.";
+}
+
+function drawTournamentTeams(){
+const statuses={
+registered:"Inscripto",
+confirmed:"Confirmado",
+eliminated:"Eliminado",
+withdrawn:"Retirado"
+};
+
+$("teamRows").innerHTML=tournamentTeams.map(t=>{
+const division=divisions.find(d=>d.id===t.division_id);
+const captain=players.find(p=>p.id===t.captain_player_id);
+
+return `<tr>
+<td><b>${esc(t.team_name)}</b><br><small>${esc(t.team_tag||"")}</small></td>
+<td>${esc(division?.name||"Sin división")}</td>
+<td>${esc(captain?.nickname||"Sin capitán")}</td>
+<td>
+<select data-team-status="${t.id}">
+${Object.entries(statuses).map(([value,label])=>
+`<option value="${value}" ${t.status===value?"selected":""}>${label}</option>`
+).join("")}
+</select>
+</td>
+<td><button data-save-team="${t.id}">Guardar</button></td>
+</tr>`;
+}).join("")||'<tr><td colspan="5">No hay equipos inscritos.</td></tr>';
+
+document.querySelectorAll("[data-save-team]").forEach(b=>{
+b.onclick=()=>updateTeamStatus(b.dataset.saveTeam);
+});
+}
+
+$("newTeam").onclick=()=>{
+$("teamF").reset();
+$("teamForm").classList.remove("hidden");
+};
+
+$("cancelTeam").onclick=()=>{
+$("teamForm").classList.add("hidden");
+};
+
+$("teamF").onsubmit=async e=>{
+e.preventDefault();
+
+if(!canManageCompetition()||!selectedTournament)return;
+
+const teamName=$("teamName").value.trim();
+if(!teamName)return;
+
+$("saveTeam").disabled=true;
+
+try{
+const {error}=await db.from("tournament_teams").insert({
+tournament_id:selectedTournament.id,
+team_name:teamName,
+team_tag:$("teamTag").value.trim()||null,
+division_id:$("teamDivision").value||null,
+captain_player_id:$("teamCaptain").value||null,
+notes:$("teamNotes").value.trim()||null
+});
+
+if(error)throw error;
+
+$("teamForm").classList.add("hidden");
+$("teamF").reset();
+await loadTournamentTeams();
+
+}catch(error){
+$("teamMsg").textContent="No se pudo inscribir: "+error.message;
+}finally{
+$("saveTeam").disabled=false;
+}
+};
+
+async function updateTeamStatus(id){
+if(!canManageCompetition())return;
+
+const select=document.querySelector(`[data-team-status="${id}"]`);
+if(!select)return;
+
+const {error}=await db.from("tournament_teams")
+.update({status:select.value})
+.eq("id",id);
+
+if(error){
+$("teamMsg").textContent="No se pudo actualizar: "+error.message;
+return;
+}
+
+await loadTournamentTeams();
+}
+
+// Inicialización del módulo
+async function initCompetition(){
+if(!canManageCompetition())return;
+
+$("competitionModule").classList.remove("hidden");
+await loadTournaments();
+}
+
 </script>
 </body>
 </html>
