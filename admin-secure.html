@@ -1062,16 +1062,18 @@ ${Object.entries(statuses).map(([value,label])=>
     <button type="button" class="danger"
       data-remove-team="${t.id}">Quitar</button>
   </div>
-</td>
-}).join("")||'<tr><td colspan="5">No hay equipos inscritos.</td></tr>';
+</td></td>
+</tr>
+`).join("")||'<tr><td colspan="5">No hay equipos inscritos.</td></tr>';
 
 document.querySelectorAll("[data-save-team]").forEach(b=>{
-b.onclick=()=>updateTeamStatus(b.dataset.saveTeam);
+  b.onclick=()=>updateTeamStatus(b.dataset.saveTeam);
 });
-}
+
 document.querySelectorAll("[data-remove-team]").forEach(b=>{
   b.onclick=()=>removeTournamentTeam(b.dataset.removeTeam);
 });
+}
 $("newTeam").onclick=()=>{
 $("teamF").reset();
 $("teamForm").classList.remove("hidden");
