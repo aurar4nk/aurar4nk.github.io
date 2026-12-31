@@ -8,7 +8,43 @@ const ready=window.AURA_SUPABASE_URL&&!window.AURA_SUPABASE_URL.includes("TU-PRO
 const $=x=>document.getElementById(x);let db,profile,records=[],chosen;
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 async function start(){if(!ready){$("loginmsg").textContent="Configurá config.js antes de iniciar.";return}db=window.supabase.createClient(AURA_SUPABASE_URL,AURA_SUPABASE_ANON_KEY);const {data:{session}}=await db.auth.getSession();if(session)await enter(session.user)}
-async function enter(user){const {data,error}=await db.from("staff_profiles").select("display_name,role,active").eq("user_id",user.id).maybeSingle();if(error||!data?.active){await db.auth.signOut();$("loginmsg").textContent="Cuenta no autorizada. Contactá al fundador.";return}profile=data;$("login").classList.add("hidden");$("panel").classList.remove("hidden");$("identity").textContent=data.display_name+" · "+data.role;await load()}
+
+async function enter(user) {
+  $("loginmsg").textContent = "Verificando permisos...";
+
+  const { data, error } = await db
+    .from("staff_profiles")
+    .select("user_id, display_name, role, active")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error) {
+    $("loginmsg").textContent =
+      "Error de Supabase: " + error.message +
+      " | Código: " + error.code;
+    return;
+  }
+
+  if (!data) {
+    $("loginmsg").textContent =
+      "Perfil no encontrado para: " + user.id;
+    return;
+  }
+
+  if (data.active !== true) {
+    $("loginmsg").textContent = "La cuenta está inactiva.";
+    return;
+  }
+
+  profile = data;
+  $("login").classList.add("hidden");
+  $("panel").classList.remove("hidden");
+  $("identity").textContent =
+    data.display_name + " · " + data.role;
+
+  await load();
+}
+
 $("lf").onsubmit=async e=>{e.preventDefault();if(!ready)return;const {data,error}=await db.auth.signInWithPassword({email:$("email").value,password:$("pass").value});if(error){$("loginmsg").textContent="No se pudo iniciar sesión.";return}await enter(data.user)};
 $("logout").onclick=async()=>{await db.auth.signOut();location.reload()};
 async function load(){const {data,error}=await db.from("recruitment_applications").select("*").order("created_at",{ascending:false});if(error){$("msg").textContent="Error de acceso: "+error.message;return}records=data||[];draw()}
