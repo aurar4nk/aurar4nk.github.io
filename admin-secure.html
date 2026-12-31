@@ -1135,6 +1135,7 @@ await loadTournamentTeams();
 $("matchSection").classList.remove("hidden");
 await loadTournamentMatches();
 $("teamSection").scrollIntoView({behavior:"smooth"});
+}
 
 async function loadTournamentTeams(){
 if(!selectedTournament)return;
