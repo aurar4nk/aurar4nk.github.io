@@ -1132,7 +1132,16 @@ if(!canManageCompetition())return;
 $("competitionModule").classList.remove("hidden");
 await loadTournaments();
 }
+async function initCompetition(){
+  if(!canManageCompetition())return;
 
+  $("competitionModule").classList.remove("hidden");
+  await loadTournaments();
+}
+
+start();
+
+</script>
 </script>
 </body>
 </html>
