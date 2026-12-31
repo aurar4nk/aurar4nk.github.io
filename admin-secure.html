@@ -1131,6 +1131,23 @@ return;
 
 await loadTournamentTeams();
 }
+async function removeTournamentTeam(id){
+  if(!canManageCompetition())return;
+
+  if(!confirm("¿Seguro que querés quitar este equipo del torneo?"))return;
+
+  const {error}=await db.from("tournament_teams")
+    .delete()
+    .eq("id",id);
+
+  if(error){
+    $("teamMsg").textContent="No se pudo quitar el equipo: "+error.message;
+    return;
+  }
+
+  await loadTournamentTeams();
+  $("teamMsg").textContent="Equipo quitado correctamente.";
+}
 
 // Inicialización del módulo
 async function initCompetition(){
