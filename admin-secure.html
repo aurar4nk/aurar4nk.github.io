@@ -457,8 +457,8 @@ email:$("email").value,
 password:$("pass").value
 });
 if(error){
-$("loginmsg").textContent="No se pudo iniciar sesión.";
-return;
+    $("loginmsg").textContent="Error de acceso: " + error.message;
+    return;
 }
 await enter(data.user);
 };
