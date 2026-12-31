@@ -350,6 +350,67 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 </table>
 </div>
 </div>
+<div id="matchSection" class="hidden">
+<hr>
+<h3>Partidos y resultados</h3>
+<p id="matchMsg" class="muted"></p>
+
+<form id="matchF">
+<div class="grid">
+<label class="field">Número de partida *
+<input id="matchNumber" type="number" min="1" required></label>
+
+<label class="field">Título
+<input id="matchTitle" maxlength="100"></label>
+
+<label class="field">Etapa / ronda
+<input id="matchStage" maxlength="100"></label>
+
+<label class="field">Fecha y hora
+<input id="matchDate" type="datetime-local"></label>
+</div>
+
+<button id="saveMatch" type="submit">Crear partida</button>
+</form>
+
+<div class="scroll">
+<table>
+<thead>
+<tr>
+<th>PARTIDA</th>
+<th>FECHA</th>
+<th>ESTADO</th>
+<th>ACCIONES</th>
+</tr>
+</thead>
+<tbody id="matchRows"></tbody>
+</table>
+</div>
+
+<div id="resultEditor" class="hidden">
+<hr>
+<h3 id="resultEditorTitle">Cargar resultados</h3>
+<p class="muted">Ingresá posición, bajas y puntos de cada equipo.</p>
+
+<div class="scroll">
+<table>
+<thead>
+<tr>
+<th>EQUIPO</th>
+<th>POS.</th>
+<th>BAJAS</th>
+<th>PUNTOS</th>
+<th>MARCADOR</th>
+<th>GANADOR</th>
+</tr>
+</thead>
+<tbody id="resultRows"></tbody>
+</table>
+</div>
+
+<button id="saveResults" type="button">Guardar resultados</button>
+<button id="cancelResults" type="button" class="secondary">Cerrar</button>
+</div>
 </div>
 </section>
 </main>
