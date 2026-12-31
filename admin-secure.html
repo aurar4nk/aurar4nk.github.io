@@ -217,7 +217,140 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 </div>
 </div>
 </div>
+<!-- MODULO DE COMPETICION -->
+<div class="card hidden" id="competitionModule">
+<h2 class="section-title">Gestión de competición</h2>
+<p class="muted">Administración de torneos y equipos participantes.</p>
 
+<h3>Torneos</h3>
+<button id="newTournament">+ Crear torneo</button>
+<p id="tournamentMsg" class="muted"></p>
+
+<div id="tournamentForm" class="hidden">
+<hr>
+<h3 id="tournamentFormTitle">Nuevo torneo</h3>
+<form id="tf">
+<input type="hidden" id="tournamentId">
+
+<div class="grid">
+<label class="field">Nombre del torneo *
+<input id="tName" required maxlength="100"></label>
+
+<label class="field">Modo de juego
+<select id="tMode">
+<option value="">Sin especificar</option>
+<option>Battle Royale</option>
+<option>Clash Squad</option>
+<option>Mixto</option>
+</select></label>
+
+<label class="field">Formato
+<select id="tFormat">
+<option value="">Sin especificar</option>
+<option>Individual</option>
+<option>Dúos</option>
+<option>Escuadras</option>
+<option>Liga</option>
+<option>Eliminación directa</option>
+<option>Todos contra todos</option>
+</select></label>
+
+<label class="field">Estado
+<select id="tStatus">
+<option value="draft">Borrador</option>
+<option value="registration">Inscripciones abiertas</option>
+<option value="in_progress">En curso</option>
+<option value="completed">Finalizado</option>
+<option value="cancelled">Cancelado</option>
+</select></label>
+
+<label class="field">Fecha de inicio
+<input id="tStart" type="date"></label>
+
+<label class="field">Fecha de finalización
+<input id="tEnd" type="date"></label>
+</div>
+
+<label class="field">Descripción
+<textarea id="tDescription" rows="3"></textarea></label>
+
+<label class="field">Reglamento
+<textarea id="tRules" rows="4"></textarea></label>
+
+<div class="row">
+<button id="saveTournament" type="submit">Guardar torneo</button>
+<button type="button" id="cancelTournament" class="secondary">Cancelar</button>
+</div>
+</form>
+</div>
+
+<div class="scroll">
+<table>
+<thead>
+<tr>
+<th>TORNEO</th>
+<th>MODO</th>
+<th>ESTADO</th>
+<th>ACCIONES</th>
+</tr>
+</thead>
+<tbody id="tournamentRows"></tbody>
+</table>
+</div>
+
+<div id="teamSection" class="hidden">
+<hr>
+<h3 id="selectedTournamentTitle">Equipos participantes</h3>
+
+<button id="newTeam">+ Inscribir equipo</button>
+<p id="teamMsg" class="muted"></p>
+
+<div id="teamForm" class="hidden">
+<form id="teamF">
+<div class="grid">
+<label class="field">Nombre del equipo *
+<input id="teamName" required maxlength="100"></label>
+
+<label class="field">Tag
+<input id="teamTag" maxlength="15"></label>
+
+<label class="field">División
+<select id="teamDivision">
+<option value="">Sin división</option>
+</select></label>
+
+<label class="field">Capitán
+<select id="teamCaptain">
+<option value="">Sin asignar</option>
+</select></label>
+</div>
+
+<label class="field">Observaciones
+<textarea id="teamNotes" rows="2"></textarea></label>
+
+<div class="row">
+<button id="saveTeam" type="submit">Inscribir equipo</button>
+<button type="button" id="cancelTeam" class="secondary">Cancelar</button>
+</div>
+</form>
+</div>
+
+<div class="scroll">
+<table>
+<thead>
+<tr>
+<th>EQUIPO</th>
+<th>DIVISIÓN</th>
+<th>CAPITÁN</th>
+<th>ESTADO</th>
+<th>ACCIÓN</th>
+</tr>
+</thead>
+<tbody id="teamRows"></tbody>
+</table>
+</div>
+</div>
+</div>
 </section>
 </main>
 
@@ -587,140 +720,6 @@ await initCompetition();
 $("playerSearch").oninput=drawPlayers;
 $("divisionFilter").onchange=drawPlayers;
 
-<!-- MODULO DE COMPETICION -->
-<div class="card hidden" id="competitionModule">
-<h2 class="section-title">Gestión de competición</h2>
-<p class="muted">Administración de torneos y equipos participantes.</p>
-
-<h3>Torneos</h3>
-<button id="newTournament">+ Crear torneo</button>
-<p id="tournamentMsg" class="muted"></p>
-
-<div id="tournamentForm" class="hidden">
-<hr>
-<h3 id="tournamentFormTitle">Nuevo torneo</h3>
-<form id="tf">
-<input type="hidden" id="tournamentId">
-
-<div class="grid">
-<label class="field">Nombre del torneo *
-<input id="tName" required maxlength="100"></label>
-
-<label class="field">Modo de juego
-<select id="tMode">
-<option value="">Sin especificar</option>
-<option>Battle Royale</option>
-<option>Clash Squad</option>
-<option>Mixto</option>
-</select></label>
-
-<label class="field">Formato
-<select id="tFormat">
-<option value="">Sin especificar</option>
-<option>Individual</option>
-<option>Dúos</option>
-<option>Escuadras</option>
-<option>Liga</option>
-<option>Eliminación directa</option>
-<option>Todos contra todos</option>
-</select></label>
-
-<label class="field">Estado
-<select id="tStatus">
-<option value="draft">Borrador</option>
-<option value="registration">Inscripciones abiertas</option>
-<option value="in_progress">En curso</option>
-<option value="completed">Finalizado</option>
-<option value="cancelled">Cancelado</option>
-</select></label>
-
-<label class="field">Fecha de inicio
-<input id="tStart" type="date"></label>
-
-<label class="field">Fecha de finalización
-<input id="tEnd" type="date"></label>
-</div>
-
-<label class="field">Descripción
-<textarea id="tDescription" rows="3"></textarea></label>
-
-<label class="field">Reglamento
-<textarea id="tRules" rows="4"></textarea></label>
-
-<div class="row">
-<button id="saveTournament" type="submit">Guardar torneo</button>
-<button type="button" id="cancelTournament" class="secondary">Cancelar</button>
-</div>
-</form>
-</div>
-
-<div class="scroll">
-<table>
-<thead>
-<tr>
-<th>TORNEO</th>
-<th>MODO</th>
-<th>ESTADO</th>
-<th>ACCIONES</th>
-</tr>
-</thead>
-<tbody id="tournamentRows"></tbody>
-</table>
-</div>
-
-<div id="teamSection" class="hidden">
-<hr>
-<h3 id="selectedTournamentTitle">Equipos participantes</h3>
-
-<button id="newTeam">+ Inscribir equipo</button>
-<p id="teamMsg" class="muted"></p>
-
-<div id="teamForm" class="hidden">
-<form id="teamF">
-<div class="grid">
-<label class="field">Nombre del equipo *
-<input id="teamName" required maxlength="100"></label>
-
-<label class="field">Tag
-<input id="teamTag" maxlength="15"></label>
-
-<label class="field">División
-<select id="teamDivision">
-<option value="">Sin división</option>
-</select></label>
-
-<label class="field">Capitán
-<select id="teamCaptain">
-<option value="">Sin asignar</option>
-</select></label>
-</div>
-
-<label class="field">Observaciones
-<textarea id="teamNotes" rows="2"></textarea></label>
-
-<div class="row">
-<button id="saveTeam" type="submit">Inscribir equipo</button>
-<button type="button" id="cancelTeam" class="secondary">Cancelar</button>
-</div>
-</form>
-</div>
-
-<div class="scroll">
-<table>
-<thead>
-<tr>
-<th>EQUIPO</th>
-<th>DIVISIÓN</th>
-<th>CAPITÁN</th>
-<th>ESTADO</th>
-<th>ACCIÓN</th>
-</tr>
-</thead>
-<tbody id="teamRows"></tbody>
-</table>
-</div>
-</div>
-</div>
 
 // ==================================
 // POSTULACIONES
