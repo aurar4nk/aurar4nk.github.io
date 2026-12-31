@@ -50,10 +50,56 @@ async function enter(user) {
   $("identity").textContent =
     data.display_name + " · " + data.role;
 
-  await load();
+    await load();
+  await loadRecruitmentStatus();
 }
 
-$("lf").onsubmit=async e=>{e.preventDefault();if(!ready)return;const {data,error}=await db.auth.signInWithPassword({email:$("email").value,password:$("pass").value});if(error){$("loginmsg").textContent="No se pudo iniciar sesión.";return}await enter(data.user)};
+async function loadRecruitmentStatus() {
+  $("recruitmentStatus").textContent = "Comprobando estado...";
+
+  const { data, error } = await db.rpc("get_recruitment_status");
+
+  if (error) {
+    $("recruitmentStatus").textContent = "No se pudo consultar el estado.";
+    $("recruitmentMsg").textContent = error.message;
+    return;
+  }
+
+  const result = Array.isArray(data) ? data[0] : data;
+  const isOpen = typeof result === "boolean"
+    ? result
+    : result?.is_open;
+
+  $("recruitmentStatus").textContent =
+    isOpen ? "RECLUTAMIENTO ABIERTO" : "RECLUTAMIENTO CERRADO";
+
+  $("recruitmentMsg").textContent = "";
+}
+
+async function setRecruitmentStatus(isOpen) {
+  const action = isOpen ? "abrir" : "cerrar";
+
+  if (!confirm(`¿Confirmás ${action} el reclutamiento?`)) return;
+
+  $("recruitmentMsg").textContent = "Guardando cambios...";
+
+  const { error } = await db.rpc("set_recruitment_status", {
+    p_is_open: isOpen
+  });
+
+  if (error) {
+    $("recruitmentMsg").textContent =
+      "No se pudo cambiar el estado: " + error.message;
+    return;
+  }
+
+  await loadRecruitmentStatus();
+  $("recruitmentMsg").textContent = "Estado actualizado correctamente.";
+}
+
+$("openRecruitment").onclick = () => setRecruitmentStatus(true);
+$("closeRecruitment").onclick = () => setRecruitmentStatus(false);
+  $("lf").onsubmit=async e=>{e.preventDefault();if(!ready)return;const {data,error}=await db.auth.signInWithPassword({email:$("email").value,password:$("pass").value});if(error){$("loginmsg").textContent="No se pudo iniciar sesión.";return}await enter(data.user)};
 $("logout").onclick=async()=>{await db.auth.signOut();location.reload()};
 async function load(){const {data,error}=await db.from("recruitment_applications").select("*").order("created_at",{ascending:false});if(error){$("msg").textContent="Error de acceso: "+error.message;return}records=data||[];draw()}
 function draw(){let term=$("q").value.toLowerCase(),filter=$("f").value;let a=records.filter(x=>(x.full_name+" "+x.nickname).toLowerCase().includes(term)&&(!filter||x.status===filter));$("rows").innerHTML=a.map(x=>`<tr><td><b>${esc(x.full_name)}</b><br>${esc(x.nickname)}</td><td>${esc(x.requested_role)}</td><td>${x.age}</td><td>${esc(x.country)}</td><td><span class="pill">${esc(x.status)}</span></td><td><button data-id="${x.id}">Abrir</button></td></tr>`).join("")||'<tr><td colspan="6">Sin resultados.</td></tr>';$("msg").textContent=a.length+" postulaciones";document.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>openRecord(b.dataset.id))}
