@@ -68,10 +68,25 @@ form.addEventListener("submit",async event=>{
  const payload={full_name:val("full_name"),nickname:val("nickname"),age,player_id:val("player_id")||null,country:val("country"),contact_email:email||null,contact_phone:phone||null,discord:val("discord")||null,requested_role:val("requested_role"),availability:val("availability")||null,experience:val("experience")||null,presentation:val("presentation")||null};
  button.disabled=true;button.textContent="ENVIANDO...";
  try{
-  const {error}=await db.from("recruitment_applications").insert(payload);
-  if(error)throw error;
-  form.reset();statusEl.textContent="¡Solicitud enviada! AURA R4NK recibió tus datos. La organización se comunicará por el medio que informaste.";
- }catch(error){
+    const {error}=await db.rpc("submit_recruitment_application",{
+  p_full_name:payload.full_name,
+  p_nickname:payload.nickname,
+  p_age:payload.age,
+  p_country:payload.country,
+  p_requested_role:payload.requested_role,
+  p_player_id:payload.player_id,
+  p_contact_email:payload.contact_email,
+  p_contact_phone:payload.contact_phone,
+  p_discord:payload.discord,
+  p_availability:payload.availability,
+  p_experience:payload.experience,
+  p_presentation:payload.presentation
+});
+
+if(error)throw error;
+
+form.reset();
+statusEl.textContent="¡Solicitud enviada! AURA R4NK recibió tus datos. La organización se comunicará por el medio que informaste.";catch(error){
   console.error("Recruitment submission error:",error);
   statusEl.textContent=error.code==="42501"?"El formulario todavía está pendiente de habilitación en Supabase. Intentá más tarde.":"No se pudo enviar la solicitud. Revisá los datos e intentá nuevamente.";
  }finally{button.disabled=false;button.textContent="ENVIAR SOLICITUD";}
