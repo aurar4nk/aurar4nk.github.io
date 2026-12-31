@@ -1064,7 +1064,7 @@ ${Object.entries(statuses).map(([value,label])=>
   </div>
 </td>
 </tr>
-`).join("")||'<tr><td colspan="5">No hay equipos inscritos.</td></tr>';
+`}).join("")||'<tr><td colspan="5">No hay equipos inscritos.</td></tr>';
 
 document.querySelectorAll("[data-save-team]").forEach(b=>{
   b.onclick=()=>updateTeamStatus(b.dataset.saveTeam);
