@@ -379,8 +379,9 @@ if(session)await enter(session.user);
 }
 
 async function enter(user){
+async function enter(user){
 $("loginmsg").textContent="Verificando permisos...";
-
+try{
 const {data,error}=await db.from("staff_profiles")
 .select("user_id,display_name,role,active")
 .eq("user_id",user.id).maybeSingle();
@@ -390,7 +391,7 @@ $("loginmsg").textContent="Error de Supabase: "+error.message+" | Código: "+err
 return;
 }
 if(!data){
-$("loginmsg").textContent="Perfil no encontrado para: "+user.id;
+$("loginmsg").textContent="Perfil no encontrado. ID: "+user.id;
 return;
 }
 if(data.active!==true){
@@ -412,6 +413,10 @@ await loadPlayers();
 await load();
 await loadRecruitmentStatus();
 await initCompetition();
+}catch(err){
+$("loginmsg").textContent="Error al abrir el panel: "+(err?.message||String(err));
+console.error("AURA enter:",err);
+}
 }
 
 async function loadRecruitmentStatus(){
