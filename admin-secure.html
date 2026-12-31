@@ -893,6 +893,7 @@ $("tournamentRows").innerHTML=tournaments.map(t=>`
 <button data-edit-tournament="${t.id}">Editar</button>
 <button class="secondary" data-open-tournament="${t.id}">Equipos</button>
 </td>
+<button type="button" class="danger" data-delete-tournament="${t.id}">Eliminar</button>
 </tr>
 `).join("")||'<tr><td colspan="4">Todavía no hay torneos.</td></tr>';
 
@@ -904,6 +905,9 @@ document.querySelectorAll("[data-open-tournament]").forEach(b=>{
 b.onclick=()=>openTournamentTeams(b.dataset.openTournament);
 });
 }
+  document.querySelectorAll("[data-delete-tournament]").forEach(b=>{
+b.onclick=()=>removeTournament(b.dataset.deleteTournament);
+});
 
 function resetTournamentForm(){
 $("tf").reset();
@@ -923,6 +927,53 @@ $("cancelTournament").onclick=()=>{
 $("tournamentForm").classList.add("hidden");
 resetTournamentForm();
 };
+  async function removeTournament(id){
+  if(!canManageCompetition())return;
+
+  const tournament=tournaments.find(t=>t.id===id);
+  if(!tournament)return;
+
+  const confirmed=confirm(
+    `¿Eliminar el torneo "${tournament.name}"?\n\nTambién se eliminarán todos los equipos inscriptos. Esta acción no se puede deshacer.`
+  );
+
+  if(!confirmed)return;
+
+  const button=document.querySelector(
+    `[data-delete-tournament="${id}"]`
+  );
+
+  if(button)button.disabled=true;
+
+  try{
+    const {error}=await db.from("tournaments")
+      .delete()
+      .eq("id",id);
+
+    if(error)throw error;
+
+    if(selectedTournament?.id===id){
+      selectedTournament=null;
+      $("teamSection").classList.add("hidden");
+    }
+
+    if(editingTournament?.id===id){
+      $("tournamentForm").classList.add("hidden");
+      resetTournamentForm();
+    }
+
+    await loadTournaments();
+
+    $("tournamentMsg").textContent=
+      "Torneo y equipos eliminados correctamente.";
+
+  }catch(error){
+    $("tournamentMsg").textContent=
+      "No se pudo eliminar el torneo: "+error.message;
+
+    if(button)button.disabled=false;
+  }
+  }
 
 function editTournament(id){
 const t=tournaments.find(x=>x.id===id);
