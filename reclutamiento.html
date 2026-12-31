@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050505">
+<meta name="description" content="Formulario oficial de reclutamiento de AURA R4NK Esports.">
+<title>Reclutamiento | AURA R4NK</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#050505;--line:#39234b;--text:#fff;--muted:#b8adbf}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#281039 0%,#0b0810 38%,var(--bg) 76%);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+a{color:#d5b3ff;text-decoration:none}.top{height:72px;padding:0 clamp(18px,6vw,70px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #7c35a344;background:#050505c9}
+.brand{font-weight:950;letter-spacing:.13em}.brand span{color:#bd7cff}.back{font-size:12px;color:#c9b4d8}
+main{width:min(850px,calc(100% - 28px));margin:48px auto 70px}.intro{text-align:center;margin-bottom:28px}.eyebrow{font-size:10px;letter-spacing:.3em;color:#c18aff;font-weight:900}.intro h1{font-size:clamp(30px,6vw,52px);line-height:1.05;letter-spacing:.05em;margin:12px 0}.intro p{color:var(--muted);max-width:620px;margin:0 auto}.card{background:linear-gradient(145deg,#17121c,#0c090f);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,4vw,34px);box-shadow:0 20px 70px #0008}
+.notice{border:1px solid #6b3990;background:#1b1025;border-radius:8px;padding:12px 14px;color:#d9c5e8;font-size:12px;margin-bottom:22px}.section{font-size:11px;letter-spacing:.2em;color:#c18aff;font-weight:900;margin:24px 0 13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:11px;letter-spacing:.08em;color:#d6c9df;font-weight:800}input,select,textarea{width:100%;border:1px solid #493057;border-radius:7px;background:#09070c;color:#fff;padding:12px 13px;font:inherit;outline:none}input:focus,select:focus,textarea:focus{border-color:#b05cff;box-shadow:0 0 0 3px #a020f022}textarea{min-height:105px;resize:vertical}.hint{font-size:11px;color:#9f91aa}.required{color:#d1a2ff}.actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:24px}.submit{border:0;border-radius:7px;background:linear-gradient(110deg,#7600ff,#a020f0);color:#fff;padding:14px 22px;font-weight:900;letter-spacing:.1em;cursor:pointer}.submit:disabled{opacity:.55;cursor:wait}.status{min-height:24px;font-size:13px;color:#d9c5e8}.privacy{font-size:11px;color:#9f91aa;margin-top:18px}.trap{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}.footer{text-align:center;color:#796e83;font-size:10px;letter-spacing:.18em;margin-top:25px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.top{height:64px}.back{font-size:10px}main{margin-top:32px}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html">AURA <span>R4NK</span></a><a class="back" href="index.html">← VOLVER AL SITIO</a></header>
+<main>
+<div class="intro"><div class="eyebrow">OFFICIAL ESPORTS ORGANIZATION</div><h1>SOLICITUD DE <span style="color:#bd7cff">INGRESO</span></h1><p>Completá tus datos para que el equipo de AURA R4NK pueda conocer tu perfil y contactarte.</p></div>
+<form class="card" id="applicationForm">
+<div class="notice"><strong>Antes de comenzar:</strong> edad mínima de ingreso: 13 años. El correo electrónico o WhatsApp es obligatorio; podés completar uno o ambos. El envío no garantiza el ingreso: todas las solicitudes son revisadas por la organización.</div>
+<div class="section">01 / INFORMACIÓN PERSONAL</div>
+<div class="grid">
+<div class="field"><label for="full_name">NOMBRE COMPLETO <span class="required">*</span></label><input id="full_name" maxlength="100" autocomplete="name" required></div>
+<div class="field"><label for="age">EDAD <span class="required">*</span></label><input id="age" type="number" min="13" max="99" required></div>
+<div class="field"><label for="country">PAÍS <span class="required">*</span></label><input id="country" maxlength="60" autocomplete="country-name" required></div>
+<div class="field"><label for="nickname">NICK DE FREE FIRE <span class="required">*</span></label><input id="nickname" maxlength="40" required></div>
+<div class="field full"><label for="player_id">ID DE JUGADOR</label><input id="player_id" maxlength="40" inputmode="numeric"></div>
+</div>
+<div class="section">02 / CONTACTO</div>
+<div class="grid">
+<div class="field"><label for="contact_email">CORREO ELECTRÓNICO</label><input id="contact_email" type="email" maxlength="254" autocomplete="email" placeholder="nombre@correo.com"></div>
+<div class="field"><label for="contact_phone">TELÉFONO / WHATSAPP</label><input id="contact_phone" type="tel" maxlength="30" autocomplete="tel" placeholder="+54 ..."></div>
+<div class="field full"><span class="hint">Completá al menos uno de estos medios de contacto.</span></div>
+<div class="field full"><label for="discord">USUARIO DE DISCORD</label><input id="discord" maxlength="80" placeholder="Usuario de Discord"></div>
+</div>
+<div class="section">03 / PERFIL COMPETITIVO</div>
+<div class="grid">
+<div class="field"><label for="requested_role">DIVISIÓN SOLICITADA <span class="required">*</span></label><select id="requested_role" required><option value="">Seleccioná una división</option><option value="Clan principal">Clan principal</option><option value="División competitiva">División competitiva</option></select><span class="hint">Roster A4K es privado y se ingresa únicamente por selección/invitación.</span></div>
+<div class="field"><label for="availability">DISPONIBILIDAD</label><input id="availability" maxlength="120" placeholder="Días y horarios disponibles"></div>
+<div class="field full"><label for="experience">EXPERIENCIA</label><textarea id="experience" maxlength="1200" placeholder="Contanos brevemente tu experiencia en Free Fire o competencias."></textarea></div>
+<div class="field full"><label for="presentation">PRESENTACIÓN PERSONAL</label><textarea id="presentation" maxlength="1200" placeholder="¿Por qué querés formar parte de AURA R4NK?"></textarea></div>
+</div>
+<label class="trap" aria-hidden="true">No completar<input id="website" tabindex="-1" autocomplete="off"></label>
+<div class="actions"><button class="submit" id="submitBtn" type="submit">ENVIAR SOLICITUD</button><span class="status" id="formStatus" role="status" aria-live="polite"></span></div>
+<p class="privacy">Tus datos de contacto y postulación serán utilizados por AURA R4NK para evaluar tu solicitud y comunicarse con vos. No compartas contraseñas ni códigos de acceso.</p>
+</form>
+<div class="footer">AURA R4NK ESPORTS · DOMINA EL AURA</div>
+</main>
+<script>
+const form=document.getElementById("applicationForm"),statusEl=document.getElementById("formStatus"),button=document.getElementById("submitBtn");
+const configured=window.AURA_SUPABASE_URL&&window.AURA_SUPABASE_ANON_KEY&&window.supabase;
+const db=configured?window.supabase.createClient(window.AURA_SUPABASE_URL,window.AURA_SUPABASE_ANON_KEY):null;
+form.addEventListener("submit",async event=>{
+ event.preventDefault();statusEl.textContent="";
+ if(!db){statusEl.textContent="El formulario todavía no está configurado. Contactá a la organización.";return;}
+ if(document.getElementById("website").value)return;
+ const email=document.getElementById("contact_email").value.trim(),phone=document.getElementById("contact_phone").value.trim();
+ if(!email&&!phone){statusEl.textContent="Ingresá un correo electrónico o un teléfono/WhatsApp.";return;}
+ const age=Number(document.getElementById("age").value);
+ if(!Number.isInteger(age)||age<13||age>99){statusEl.textContent="La edad debe estar entre 13 y 99 años.";return;}
+ const val=id=>document.getElementById(id).value.trim();
+ const payload={full_name:val("full_name"),nickname:val("nickname"),age,player_id:val("player_id")||null,country:val("country"),contact_email:email||null,contact_phone:phone||null,discord:val("discord")||null,requested_role:val("requested_role"),availability:val("availability")||null,experience:val("experience")||null,presentation:val("presentation")||null};
+ button.disabled=true;button.textContent="ENVIANDO...";
+ try{
+  const {error}=await db.from("recruitment_applications").insert(payload);
+  if(error)throw error;
+  form.reset();statusEl.textContent="¡Solicitud enviada! AURA R4NK recibió tus datos. La organización se comunicará por el medio que informaste.";
+ }catch(error){
+  console.error("Recruitment submission error:",error);
+  statusEl.textContent=error.code==="42501"?"El formulario todavía está pendiente de habilitación en Supabase. Intentá más tarde.":"No se pudo enviar la solicitud. Revisá los datos e intentá nuevamente.";
+ }finally{button.disabled=false;button.textContent="ENVIAR SOLICITUD";}
+});
+</script>
+</body>
+</html>
