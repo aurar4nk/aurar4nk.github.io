@@ -983,7 +983,20 @@ async function loadAcademyApplications(){
   }
 
   academyApplications=data||[];
-  drawAcademyApplications();
+
+const currentIds = new Set(academyApplications.map(a=>a.id));
+
+if(academyKnownIds !== null){
+  const newApps = academyApplications.filter(a=>!academyKnownIds.has(a.id));
+
+  if(newApps.length){
+    $("academyNotice").textContent =
+      "¡Nueva postulación recibida! ("+newApps.length+")";
+  }
+}
+
+academyKnownIds = currentIds;
+drawAcademyApplications();
 }
 
 function drawAcademyApplications(){
