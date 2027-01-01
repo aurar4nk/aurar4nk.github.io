@@ -269,6 +269,59 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
     <button id="academySave">Guardar revisión</button>
   </div>
 </div>
+  <!-- GESTION DEL STAFF -->
+<div class="card hidden" id="staffAccountsModule">
+  <h2 class="section-title">Gestión del Staff</h2>
+  <p class="muted">Administrá las cuentas autorizadas para ingresar al panel.</p>
+
+  <h3>Invitar nuevo integrante</h3>
+
+  <form id="staffInviteForm">
+    <div class="grid">
+      <label class="field">Nombre
+        <input id="staffInviteName" required maxlength="100">
+      </label>
+
+      <label class="field">Correo electrónico
+        <input id="staffInviteEmail" type="email" required>
+      </label>
+
+      <label class="field">Cargo / Rol
+        <select id="staffInviteRole" required>
+          <option value="manager">Manager</option>
+          <option value="hr">Recursos Humanos</option>
+          <option value="staff">Staff</option>
+        </select>
+      </label>
+    </div>
+
+    <button type="submit">Enviar invitación</button>
+  </form>
+
+  <p id="staffAccountsMsg" class="muted"></p>
+
+  <hr>
+
+  <h3>Usuarios del panel</h3>
+  <button id="staffAccountsReload" class="secondary" type="button">
+    Actualizar lista
+  </button>
+
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>NOMBRE</th>
+          <th>CORREO</th>
+          <th>ROL</th>
+          <th>ESTADO</th>
+          <th>ACCIÓN</th>
+        </tr>
+      </thead>
+      <tbody id="staffAccountsRows"></tbody>
+    </table>
+  </div>
+</div>
 <!-- MODULO DE COMPETICION -->
 <div class="card hidden" id="competitionModule">
 <h2 class="section-title">Gestión de competición</h2>
