@@ -1058,7 +1058,11 @@ function openAcademyApplication(id){
 $("academySearch").oninput=drawAcademyApplications;
 $("academyFilter").onchange=drawAcademyApplications;
 $("academyReload").onclick=loadAcademyApplications;
-
+setInterval(()=>{
+  if(!document.hidden){
+    loadAcademyApplications();
+  }
+},60000);
 $("academySave").onclick=async()=>{
   if(!selectedAcademyApplication)return;
 
