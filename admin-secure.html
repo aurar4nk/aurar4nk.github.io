@@ -885,6 +885,25 @@ document.querySelectorAll("[data-delete-player]").forEach(b=>{
  b.onclick=()=>deletePlayer(b.dataset.deletePlayer);
 });
 }
+  async function deletePlayer(id){
+ const p=players.find(x=>x.id===id);
+ if(!p)return;
+
+ if(!confirm(`¿Eliminar definitivamente a ${p.nickname}? Su historial se conservará, pero quedará desvinculado de la ficha.`))return;
+
+ $("playerMsg").textContent="Eliminando jugador...";
+
+ const {error}=await db.from("players").delete().eq("id",id);
+
+ if(error){
+  $("playerMsg").textContent="No se pudo eliminar: "+error.message;
+  return;
+ }
+
+ $("historyBox").classList.add("hidden");
+ await loadPlayers();
+ $("playerMsg").textContent="Jugador eliminado. El historial se conservó.";
+  }
 function resetPlayerForm(){
 $("pf").reset();
 $("playerId").value="";
