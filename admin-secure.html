@@ -878,12 +878,13 @@ document.querySelectorAll("[data-edit-player]").forEach(b=>{
 b.onclick=()=>editPlayer(b.dataset.editPlayer);
 });
 document.querySelectorAll("[data-history-player]").forEach(b=>{
-b.onclick=()=>showHistory(b.dataset.historyPlayer);
+ b.onclick=()=>showHistory(b.dataset.historyPlayer);
 });
-}
+
 document.querySelectorAll("[data-delete-player]").forEach(b=>{
  b.onclick=()=>deletePlayer(b.dataset.deletePlayer);
 });
+}
 function resetPlayerForm(){
 $("pf").reset();
 $("playerId").value="";
