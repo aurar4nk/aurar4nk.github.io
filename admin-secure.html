@@ -1122,7 +1122,30 @@ b.onclick=()=>openRecord(b.dataset.id);
 b.onclick=()=>deleteApplication(b.dataset.deleteApplication);
 });
 }
+async function deleteApplication(id){
+const application=records.find(x=>x.id===id);
+if(!application)return;
 
+if(!confirm("¿Eliminar definitivamente la postulación de "+application.nickname+"? Esta acción no se puede deshacer."))return;
+
+const {error}=await db.from("recruitment_applications")
+.delete()
+.eq("id",id);
+
+if(error){
+alert(error.message);
+return;
+}
+
+if(chosen?.id===id){
+chosen=null;
+$("detail").classList.add("hidden");
+$("empty").classList.remove("hidden");
+}
+
+await load();
+alert("Postulación eliminada correctamente.");
+}
 function openRecord(id){
 chosen=records.find(x=>x.id===id);
 if(!chosen)return;
