@@ -125,6 +125,79 @@ section.content{padding:105px clamp(22px,8vw,120px);border-top:1px solid #311b40
   color: #d7aaff;
   text-shadow: 0 0 14px rgba(166, 77, 255, .45);
 }
+  /* TARJETAS INTERACTIVAS A4K ACADEMY */
+.academy-roles .role-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(160,32,240,.18), transparent 48%),
+    linear-gradient(145deg, #21102f, #0c0811);
+  border: 1px solid #69358a;
+  box-shadow: 0 0 14px rgba(153,51,255,.12);
+  transition: .3s ease;
+}
+
+.academy-roles .role-card:hover {
+  transform: translateY(-6px);
+  border-color: #bd7cff;
+  box-shadow: 0 0 25px rgba(153,51,255,.3);
+}
+
+.academy-roles details {
+  margin-top: 20px;
+  border-top: 1px solid #69358a;
+  padding-top: 14px;
+}
+
+.academy-roles summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: #d7aaff;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .12em;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: rgba(166,77,255,.3);
+}
+
+.academy-roles summary::-webkit-details-marker {
+  display: none;
+}
+
+.academy-roles summary span {
+  font-size: 19px;
+  transition: transform .25s ease;
+}
+
+.academy-roles details[open] summary span {
+  transform: rotate(45deg);
+}
+
+.academy-roles details ul {
+  padding-left: 18px;
+  margin: 14px 0 0;
+  color: #c5b5d0;
+  font-size: 12px;
+  line-height: 2;
+  animation: academyReveal .3s ease;
+}
+
+.academy-roles details li::marker {
+  color: #bd7cff;
+}
+
+@keyframes academyReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 </style>
 </head>
 <body>
