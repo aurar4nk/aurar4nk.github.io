@@ -125,7 +125,7 @@ document.getElementById("academyForm").addEventListener("submit", async function
     button.textContent = "POSTULACIÓN ENVIADA";
   } catch (error) {
     console.error(error);
-    note.textContent = "No se pudo enviar la postulación. Intentá nuevamente.";
+    note.textContent = "Error: " + (error.message || String(error));
     button.disabled = false;
     button.textContent = "ENVIAR POSTULACIÓN";
   }
