@@ -80,6 +80,8 @@ async function loadPublicTournaments(){
          style="display:block;color:inherit;text-decoration:none">
         <h2>${safe(t.name)}</h2>
         <p>${safe(t.game_mode||"")}</p>
+        <p>Modalidad: <b>${safe(t.modality||"Sin especificar")}</b></p>
+        <p>Formato: ${safe(t.format||"Sin especificar")}</p>
         <p style="color:#c18aff;font-weight:bold">VER FICHA DEL TORNEO →</p>
       </a>
     `).join("");
@@ -238,6 +240,8 @@ async function loadTournamentDetail(id){
       <article class="tournament">
         <h2>${safe(tournament.name)}</h2>
         <p>${safe(tournament.game_mode||"")}</p>
+        <p>Modalidad: <b>${safe(tournament.modality||"Sin especificar")}</b></p>
+        <p>Formato: ${safe(tournament.format||"Sin especificar")}</p>
         <p class="message">Estado: ${safe(tournament.status)}</p>
         <div id="publicRegistrationMount"></div>
 
