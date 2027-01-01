@@ -217,6 +217,58 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 </div>
 </div>
 </div>
+  <!-- POSTULACIONES A4K ACADEMY -->
+<div class="card hidden" id="academyModule">
+  <h2 class="section-title">Postulaciones · A4K Academy</h2>
+  <p class="muted">Solicitudes de ingreso a la academia.</p>
+
+  <div class="row">
+    <input id="academySearch" placeholder="Buscar por nombre o nickname">
+    <select id="academyFilter">
+      <option value="">Todos los estados</option>
+      <option>Pendiente</option>
+      <option>En revisión</option>
+      <option>Aceptada</option>
+      <option>Rechazada</option>
+    </select>
+    <button id="academyReload" class="secondary">Actualizar</button>
+  </div>
+
+  <p id="academyMsg" class="muted"></p>
+
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>POSTULANTE</th>
+          <th>NICK</th>
+          <th>PAÍS</th>
+          <th>NIVEL</th>
+          <th>ESTADO</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="academyRows"></tbody>
+    </table>
+  </div>
+
+  <div id="academyDetail" class="hidden">
+    <hr>
+    <h3>Detalle de postulación Academy</h3>
+    <div id="academyFields" class="grid"></div>
+
+    <label class="field">Estado de la solicitud
+      <select id="academyStatus">
+        <option>Pendiente</option>
+        <option>En revisión</option>
+        <option>Aceptada</option>
+        <option>Rechazada</option>
+      </select>
+    </label>
+
+    <button id="academySave">Guardar revisión</button>
+  </div>
+</div>
 <!-- MODULO DE COMPETICION -->
 <div class="card hidden" id="competitionModule">
 <h2 class="section-title">Gestión de competición</h2>
