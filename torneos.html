@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050505">
+<title>TORNEOS Y RESULTADOS | AURA R4NK</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050505;color:white;font-family:Arial,sans-serif;line-height:1.5}
+header{padding:22px;background:#111114;border-bottom:1px solid #7600ff}
+header a{color:#c18aff;text-decoration:none;font-weight:bold}
+main{max-width:1000px;margin:auto;padding:35px 18px}
+h1{color:#c18aff;font-size:clamp(26px,5vw,42px)}
+.intro{color:#b9b0c2}
+.tournament{background:linear-gradient(145deg,#17121c,#0d0a10);border:1px solid #493057;border-radius:12px;padding:22px;margin:22px 0}
+.tournament h2{margin:5px 0;color:#d7aaff}
+.match{margin-top:20px;border-top:1px solid #493057;padding-top:15px}
+table{width:100%;border-collapse:collapse;min-width:480px;font-size:13px}
+th,td{padding:11px 8px;text-align:center;border-bottom:1px solid #493057}
+th{color:#c18aff}
+.table-wrap{overflow-x:auto}
+.message{color:#b9b0c2;padding:15px 0}
+footer{text-align:center;padding:30px;color:#817889;border-top:1px solid #34233f}
+</style>
+</head>
+<body>
+
+<header>
+<a href="index.html#liga">← VOLVER A AURA R4NK</a>
+</header>
+
+<main>
+<h1>TORNEOS Y RESULTADOS</h1>
+<p class="intro">Competiciones oficiales, partidas y resultados de AURA R4NK.</p>
+
+<div id="publicTournamentList">
+<p class="message">Cargando torneos...</p>
+</div>
+</main>
+
+<footer>AURA R4NK ESPORTS · DOMINA EL AURA</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+async function loadPublicTournaments(){
+  const container=document.getElementById("publicTournamentList");
+
+  try{
+    const db=window.supabase.createClient(
+      window.AURA_SUPABASE_URL,
+      window.AURA_SUPABASE_ANON_KEY
+    );
+
+    const {data:tournaments,error}=await db
+      .from("tournaments")
+      .select("*")
+      .in("status",["registration","in_progress","completed"])
+      .order("created_at",{ascending:false});
+
+    if(error)throw error;
+
+    if(!tournaments||!tournaments.length){
+      container.innerHTML='<p class="message">Todavía no hay torneos publicados.</p>';
+      return;
+    }
+
+    const safe=value=>String(value??"").replace(/[&<>"']/g,c=>({
+      "&":"&amp;","<":"&lt;",">":"&gt;",
+      '"':"&quot;","'":"&#39;"
+    })[c]);
+
+    let html="";
+
+    for(const tournament of tournaments){
+      const {data:matches,error:matchError}=await db
+        .from("tournament_matches")
+        .select("*")
+        .eq("tournament_id",tournament.id)
+        .order("match_number",{ascending:true});
+
+      if(matchError)throw matchError;
+
+      html+=`
+        <article class="tournament">
+          <h2>${safe(tournament.name)}</h2>
+          <p>${safe(tournament.game_mode||"")}</p>
+      `;
+
+      if(!matches||!matches.length){
+        html+='<p class="message">Todavía no hay partidas cargadas.</p>';
+      }
+
+      for(const match of (matches||[])){
+        const {data:results,error:resultError}=await db
+          .from("tournament_match_results")
+          .select("placement,kills,points,score,is_winner,tournament_teams!tournament_match_results_team_id_fkey(team_name)")
+          .eq("match_id",match.id)
+          .order("placement",{ascending:true});
+
+        if(resultError)throw resultError;
+
+        html+=`
+          <div class="match">
+            <h3>Partida ${safe(match.match_number)}</h3>
+            <p>${safe(match.title||"")} · ${safe(match.stage||"")}</p>
+        `;
+
+        if(!results||!results.length){
+          html+='<p class="message">Resultados pendientes.</p>';
+        }else{
+          html+=`
+            <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pos.</th>
+                  <th>Equipo</th>
+                  <th>Kills</th>
+                  <th>Puntos</th>
+                  <th>Score</th>
+                </tr>
+              </thead>
+              <tbody>
+          `;
+
+          for(const result of results){
+            html+=`
+              <tr>
+                <td>${result.placement??"-"}</td>
+                <td>${safe(result.tournament_teams?.team_name||"Equipo")}${result.is_winner?" 🏆":""}</td>
+                <td>${result.kills??0}</td>
+                <td>${result.points??0}</td>
+                <td>${result.score??0}</td>
+              </tr>
+            `;
+          }
+
+          html+="</tbody></table></div>";
+        }
+
+        html+="</div>";
+      }
+
+      html+="</article>";
+    }
+
+    container.innerHTML=html;
+
+  }catch(error){
+    console.error("Error cargando torneos:",error);
+    container.innerHTML='<p class="message">No se pudieron cargar los torneos. Intentá nuevamente más tarde.</p>';
+  }
+}
+
+loadPublicTournaments();
+</script>
+</body>
+</html>
