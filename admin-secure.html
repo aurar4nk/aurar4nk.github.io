@@ -348,12 +348,18 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 <option>Mixto</option>
 </select></label>
 
-<label class="field">Formato
+<label class="field">Modalidad
+<select id="tModality">
+<option value="">Sin especificar</option>
+<option value="Solo">Solo</option>
+<option value="Dúo">Dúo</option>
+<option value="Escuadra">Escuadra</option>
+</select></label>
+
+<label class="field">Formato de competición
 <select id="tFormat">
 <option value="">Sin especificar</option>
-<option>Individual</option>
-<option>Dúos</option>
-<option>Escuadras</option>
+<option>Puntos acumulados</option>
 <option>Liga</option>
 <option>Eliminación directa</option>
 <option>Todos contra todos</option>
@@ -393,7 +399,8 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 <thead>
 <tr>
 <th>TORNEO</th>
-<th>MODO</th>
+<th>MODALIDAD</th>
+<th>FORMATO</th>
 <th>ESTADO</th>
 <th>ACCIONES</th>
 </tr>
@@ -1529,6 +1536,7 @@ editingTournament=t;
 $("tournamentId").value=t.id;
 $("tName").value=t.name||"";
 $("tMode").value=t.game_mode||"";
+$("tModality").value=t.modality||"";
 $("tFormat").value=t.format||"";
 $("tStatus").value=t.status;
 $("tStart").value=t.start_date?.slice(0,10)||"";
@@ -1558,6 +1566,7 @@ return;
 const payload={
 name:$("tName").value.trim(),
 game_mode:$("tMode").value||null,
+modality:$("tModality").value||null,
 format:$("tFormat").value||null,
 status:$("tStatus").value,
 start_date:start?new Date(start+"T00:00:00").toISOString():null,
