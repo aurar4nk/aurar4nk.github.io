@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#08050d">
+<title>INSCRIPCIÓN A4K ACADEMY | AURA R4NK</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08050d;color:#fff;font-family:Arial,sans-serif;line-height:1.5}
+header{padding:20px;background:#130d1b;border-bottom:1px solid #8b35d1}
+header a{color:#d5a4ff;text-decoration:none;font-weight:bold}
+main{max-width:720px;margin:35px auto;padding:20px}
+h1{color:#c78aff;font-size:clamp(27px,5vw,40px)}
+.intro{color:#b9b0c2}
+.panel{background:#15101c;border:1px solid #493057;border-radius:12px;padding:22px}
+label{display:block;margin:17px 0 6px;color:#dfc4f5;font-weight:bold}
+input,textarea,select{width:100%;padding:13px;background:#09070d;border:1px solid #493057;border-radius:6px;color:white;font-size:15px}
+textarea{min-height:110px;resize:vertical}
+button{width:100%;margin-top:24px;padding:15px;background:linear-gradient(110deg,#6500b8,#a020f0);border:1px solid #bd72ff;border-radius:6px;color:white;font-weight:bold;font-size:15px}
+.note{font-size:13px;color:#a99bb3}
+footer{text-align:center;padding:25px;color:#817889}
+</style>
+</head>
+<body>
+<header><a href="index.html#entrenamiento">← VOLVER A A4K ACADEMY</a></header>
+
+<main>
+<h1>INSCRIPCIÓN A4K ACADEMY</h1>
+<p class="intro">Completá tus datos para postularte al programa de formación de AURA R4NK.</p>
+
+<form class="panel" id="academyForm">
+
+<label>Nombre completo</label>
+<input name="Nombre" required>
+
+<label>Edad</label>
+<input name="Edad" type="number" min="16" required>
+
+<label>País</label>
+<input name="País" required>
+
+<label>Nick de Free Fire</label>
+<input name="Nick" required>
+
+<label>ID de jugador</label>
+<input name="ID de jugador" required>
+
+<label>Correo electrónico</label>
+<input name="Correo" type="email" required>
+
+<label>Discord</label>
+<input name="Discord">
+
+<label>Experiencia en Free Fire</label>
+<textarea name="Experiencia" required></textarea>
+
+<label>¿Qué nivel considerás que tenés?</label>
+<select name="Nivel" required>
+<option value="">Seleccionar</option>
+<option>Principiante</option>
+<option>Intermedio</option>
+<option>Avanzado</option>
+<option>Competitivo</option>
+</select>
+
+<label>Disponibilidad para entrenar</label>
+<textarea name="Disponibilidad" required></textarea>
+
+<label>¿Por qué querés ingresar a A4K Academy?</label>
+<textarea name="Motivación" required></textarea>
+
+<button type="submit">ENVIAR POSTULACIÓN</button>
+<p class="note">Al enviar, se abrirá tu aplicación de correo con la solicitud preparada para revisión del staff.</p>
+</form>
+</main>
+
+<footer>AURA R4NK ESPORTS · A4K ACADEMY</footer>
+
+<script>
+document.getElementById("academyForm").addEventListener("submit",function(e){
+  e.preventDefault();
+
+  const data=new FormData(this);
+  let body="POSTULACIÓN A4K ACADEMY\n\n";
+
+  for(const [key,value] of data.entries()){
+    body+=key+": "+value+"\n\n";
+  }
+
+  const subject=encodeURIComponent("Nueva postulación - A4K Academy");
+  window.location.href="mailto:ces.desarrolladorweb@gmail.com?subject="+subject+"&body="+encodeURIComponent(body);
+});
+</script>
+</body>
+</html>
