@@ -81,18 +81,54 @@ footer{text-align:center;padding:25px;color:#817889}
 <footer>AURA R4NK ESPORTS · A4K ACADEMY</footer>
 
 <script>
-document.getElementById("academyForm").addEventListener("submit",function(e){
+const academyDB = window.supabase.createClient(
+  window.AURA_SUPABASE_URL,
+  window.AURA_SUPABASE_ANON_KEY
+);
+
+document.getElementById("academyForm").addEventListener("submit", async function(e) {
   e.preventDefault();
 
-  const data=new FormData(this);
-  let body="POSTULACIÓN A4K ACADEMY\n\n";
+  const form = this;
+  const button = form.querySelector('button[type="submit"]');
+  const note = form.querySelector(".note");
 
-  for(const [key,value] of data.entries()){
-    body+=key+": "+value+"\n\n";
+  button.disabled = true;
+  button.textContent = "ENVIANDO...";
+  note.textContent = "Guardando tu postulación...";
+
+  const data = new FormData(form);
+
+  const application = {
+    full_name: data.get("Nombre").trim(),
+    age: Number(data.get("Edad")),
+    country: data.get("País").trim(),
+    nickname: data.get("Nick").trim(),
+    player_id: data.get("ID de jugador").trim(),
+    contact_email: data.get("Correo").trim(),
+    discord: data.get("Discord").trim(),
+    experience: data.get("Experiencia").trim(),
+    level: data.get("Nivel"),
+    availability: data.get("Disponibilidad").trim(),
+    motivation: data.get("Motivación").trim()
+  };
+
+  try {
+    const { error } = await academyDB
+      .from("academy_applications")
+      .insert([application]);
+
+    if (error) throw error;
+
+    note.textContent = "¡Postulación enviada correctamente! El staff de A4K Academy revisará tus datos.";
+    form.reset();
+    button.textContent = "POSTULACIÓN ENVIADA";
+  } catch (error) {
+    console.error(error);
+    note.textContent = "No se pudo enviar la postulación. Intentá nuevamente.";
+    button.disabled = false;
+    button.textContent = "ENVIAR POSTULACIÓN";
   }
-
-  const subject=encodeURIComponent("Nueva postulación - A4K Academy");
-  window.location.href="mailto:ces.desarrolladorweb@gmail.com?subject="+subject+"&body="+encodeURIComponent(body);
 });
 </script>
 </body>
