@@ -1118,6 +1118,9 @@ $("msg").textContent=a.length+" postulaciones";
 document.querySelectorAll("[data-id]").forEach(b=>{
 b.onclick=()=>openRecord(b.dataset.id);
 });
+  document.querySelectorAll("[data-delete-application]").forEach(b=>{
+b.onclick=()=>deleteApplication(b.dataset.deleteApplication);
+});
 }
 
 function openRecord(id){
