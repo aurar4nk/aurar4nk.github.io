@@ -242,7 +242,7 @@ async function loadTournamentDetail(id){
         <p>${safe(tournament.game_mode||"")}</p>
         <p>Modalidad: <b>${safe(tournament.modality||"Sin especificar")}</b></p>
         <p>Formato: ${safe(tournament.format||"Sin especificar")}</p>
-        <p class="message">Estado: ${safe(tournament.status)}</p>
+        <p class="message">Inscripción: <b>${tournament.status==="registration"?"Abierta":"Cerrada"}</b></p>
         <div id="publicRegistrationMount"></div>
 
         <div class="match">
