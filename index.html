@@ -198,6 +198,82 @@ section.content{padding:105px clamp(22px,8vw,120px);border-top:1px solid #311b40
     transform: translateY(0);
   }
 }
+  /* RECORRIDO DE FORMACION A4K */
+.academy-journey {
+  margin-top: 55px;
+  padding: 28px;
+  border: 1px solid #69358a;
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(160,32,240,.13), transparent 45%),
+    linear-gradient(145deg, #17101f, #09070c);
+  box-shadow: 0 0 22px rgba(153,51,255,.12);
+}
+
+.academy-journey .section-head {
+  margin-bottom: 28px;
+}
+
+.journey-steps {
+  position: relative;
+  display: grid;
+  gap: 14px;
+}
+
+.journey-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+  padding: 18px;
+  border: 1px solid #422354;
+  border-radius: 9px;
+  background: rgba(20,12,28,.85);
+  transition: .3s ease;
+}
+
+.journey-step:hover {
+  transform: translateX(5px);
+  border-color: #bd7cff;
+  box-shadow: 0 0 20px rgba(153,51,255,.2);
+}
+
+.journey-step > span {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 9px;
+  color: #fff;
+  font-weight: 900;
+  background: linear-gradient(135deg, #7600ff, #a020f0);
+  box-shadow: 0 0 16px rgba(160,32,240,.35);
+}
+
+.journey-step h3 {
+  margin: 0 0 6px;
+  color: #d7aaff;
+  font-size: 14px;
+  letter-spacing: .08em;
+}
+
+.journey-step p {
+  margin: 0;
+  color: #b9b0c2;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+@media(max-width:480px) {
+  .academy-journey {
+    padding: 18px;
+  }
+
+  .journey-step {
+    gap: 12px;
+    padding: 14px;
+  }
+}
 </style>
 </head>
 <body>
