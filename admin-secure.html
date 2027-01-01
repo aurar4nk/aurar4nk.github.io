@@ -1252,6 +1252,29 @@ ${["founder","manager"].includes(profile.role)?`<button type="button" class="sec
   document.querySelectorAll("[data-delete-academy]").forEach(b=>{
   b.onclick=()=>deleteAcademyApplication(b.dataset.deleteAcademy);
 });
+  async function deleteAcademyApplication(id){
+  const application=academyApplications.find(a=>a.id===id);
+  if(!application)return;
+
+  if(!confirm(`¿Eliminar definitivamente la postulación de ${application.full_name}? Esta acción no se puede deshacer.`))return;
+
+  $("academyMsg").textContent="Eliminando postulación...";
+
+  const {error}=await db.from("academy_applications").delete().eq("id",id);
+
+  if(error){
+    $("academyMsg").textContent="No se pudo eliminar: "+error.message;
+    return;
+  }
+
+  if(selectedAcademyApplication?.id===id){
+    selectedAcademyApplication=null;
+    $("academyDetail").classList.add("hidden");
+  }
+
+  await loadAcademyApplications();
+  $("academyMsg").textContent="Postulación eliminada correctamente.";
+  }
 }
 
 function openAcademyApplication(id){
