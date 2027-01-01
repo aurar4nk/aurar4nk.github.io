@@ -320,6 +320,39 @@ section.content{padding:105px clamp(22px,8vw,120px);border-top:1px solid #311b40
     padding: 18px;
   }
 }
+  /* BOTONES DE INCORPORACIÓN A4K */
+.community-roles .role-card > a.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 22px;
+  padding: 14px 18px;
+  box-sizing: border-box;
+  text-align: center;
+  text-decoration: none;
+  border: 1px solid #bd72ff;
+  border-radius: 6px;
+  background: linear-gradient(110deg, #6500b8, #a020f0);
+  color: #fff;
+  box-shadow: 0 0 16px rgba(160, 32, 240, .20);
+  transition: transform .25s ease, box-shadow .25s ease,
+              background .25s ease, border-color .25s ease;
+  -webkit-tap-highlight-color: rgba(160, 32, 240, .30);
+}
+
+.community-roles .role-card > a.btn:hover,
+.community-roles .role-card > a.btn:focus-visible {
+  transform: translateY(-3px);
+  border-color: #e0b5ff;
+  background: linear-gradient(110deg, #8500e8, #bd55ff);
+  box-shadow: 0 0 24px rgba(160, 32, 240, .50);
+}
+
+.community-roles .role-card > a.btn:active {
+  transform: scale(.96);
+  box-shadow: 0 0 30px rgba(180, 70, 255, .65);
+}
 </style>
 </head>
 <body>
