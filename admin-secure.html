@@ -1237,7 +1237,10 @@ function drawAcademyApplications(){
       <td>${esc(a.country)}</td>
       <td>${esc(a.level)}</td>
       <td><span class="pill">${esc(a.status)}</span></td>
-      <td><button type="button" data-academy-id="${a.id}">Abrir</button></td>
+      <td>
+<button type="button" data-academy-id="${a.id}">Abrir</button>
+${["founder","manager"].includes(profile.role)?`<button type="button" class="secondary" data-delete-academy="${a.id}">Eliminar</button>`:""}
+</td>
     </tr>
   `).join("")||'<tr><td colspan="6">No hay postulaciones Academy.</td></tr>';
 
