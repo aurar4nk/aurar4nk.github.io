@@ -1249,6 +1249,9 @@ ${["founder","manager"].includes(profile.role)?`<button type="button" class="sec
   document.querySelectorAll("[data-academy-id]").forEach(b=>{
     b.onclick=()=>openAcademyApplication(b.dataset.academyId);
   });
+  document.querySelectorAll("[data-delete-academy]").forEach(b=>{
+  b.onclick=()=>deleteAcademyApplication(b.dataset.deleteAcademy);
+});
 }
 
 function openAcademyApplication(id){
