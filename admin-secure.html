@@ -643,6 +643,41 @@ async function loadStaffAccounts(){
 }
 
 $("staffAccountsReload").onclick=loadStaffAccounts;
+  $("staffInviteForm").onsubmit=async e=>{
+  e.preventDefault();
+
+  const name=$("staffInviteName").value.trim();
+  const email=$("staffInviteEmail").value.trim();
+  const role=$("staffInviteRole").value;
+  const msg=$("staffAccountsMsg");
+
+  if(!name||!email){
+    msg.textContent="Completá el nombre y el correo.";
+    return;
+  }
+
+  const btn=$("staffInviteForm").querySelector("button[type='submit']");
+  btn.disabled=true;
+  msg.textContent="Enviando invitación...";
+
+  try{
+    const result=await staffAccountRequest({
+      action:"invite",
+      display_name:name,
+      email:email,
+      role:role
+    });
+
+    msg.textContent=result.message||"Invitación enviada correctamente.";
+    $("staffInviteForm").reset();
+    await loadStaffAccounts();
+
+  }catch(err){
+    msg.textContent="Error: "+err.message;
+  }finally{
+    btn.disabled=false;
+  }
+};
 async function loadRecruitmentStatus(){
 $("recruitmentStatus").textContent="Comprobando estado...";
 const {data,error}=await db.rpc("get_recruitment_status");
