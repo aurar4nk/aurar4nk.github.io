@@ -516,6 +516,21 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 <button id="cancelResults" type="button" class="secondary">Cerrar</button>
 </div>
 </div>
+
+<div class="card hidden" id="tournamentPaymentsModule">
+<h2 class="section-title">Pagos de torneos</h2>
+<p class="muted">Comprobantes privados pendientes de revisión. Solo Founder y Manager pueden aprobar o rechazar pagos.</p>
+<div class="row">
+<button type="button" id="reloadTournamentPayments" class="secondary">Actualizar pagos</button>
+</div>
+<p id="tournamentPaymentsMsg" class="muted"></p>
+<div class="scroll">
+<table>
+<thead><tr><th>EQUIPO / TORNEO</th><th>CAPITÁN</th><th>IMPORTE</th><th>ESTADO</th><th>COMPROBANTE</th><th>REVISIÓN</th></tr></thead>
+<tbody id="tournamentPaymentRows"></tbody>
+</table>
+</div>
+</div>
 </section>
 </main>
 
@@ -1964,12 +1979,103 @@ async function removeTournamentMatch(id){
 
 // FIN DE PARTIDOS Y RESULTADOS
 
+
+async function tournamentRegistrationRequest(payload){
+  const {data:{session}}=await db.auth.getSession();
+  if(!session)throw new Error("Tu sesión expiró. Volvé a ingresar.");
+  const response=await fetch("https://irbhvfpoxmlfmvpwxqhp.supabase.co/functions/v1/tournament-registration",{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "Authorization":"Bearer "+session.access_token,
+      "apikey":AURA_SUPABASE_ANON_KEY
+    },
+    body:JSON.stringify(payload)
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||"No se pudo completar la operación.");
+  return result;
+}
+
+async function loadTournamentPayments(){
+  const msg=$("tournamentPaymentsMsg");
+  const rows=$("tournamentPaymentRows");
+  msg.textContent="Cargando pagos...";
+  rows.replaceChildren();
+  try{
+    const {data,error}=await db.from("tournament_payments")
+      .select("id,amount_ars,status,created_at,review_note,tournament_id,tournament_teams(team_name,team_tag,captain_name,captain_whatsapp,captain_email),tournaments(name)")
+      .order("created_at",{ascending:false});
+    if(error)throw error;
+    (data||[]).forEach(payment=>{
+      const team=payment.tournament_teams||{};
+      const tr=document.createElement("tr");
+      const teamCell=document.createElement("td");
+      teamCell.textContent=(team.team_name||"Equipo")+(team.team_tag?" ["+team.team_tag+"]":"")+" · "+(payment.tournaments?.name||"Torneo");
+      const captainCell=document.createElement("td");
+      captainCell.textContent=(team.captain_name||"Sin nombre")+" · "+(team.captain_whatsapp||"")+" · "+(team.captain_email||"");
+      const amountCell=document.createElement("td");
+      amountCell.textContent="$"+Number(payment.amount_ars||0).toLocaleString("es-AR")+" ARS";
+      const statusCell=document.createElement("td");
+      statusCell.textContent=payment.status==="pending"?"Pendiente":payment.status==="approved"?"Aprobado":"Rechazado";
+      const proofCell=document.createElement("td");
+      const proofButton=document.createElement("button");
+      proofButton.type="button";proofButton.className="secondary";proofButton.textContent="Ver comprobante";
+      proofButton.onclick=async()=>{
+        proofButton.disabled=true;
+        try{
+          const result=await tournamentRegistrationRequest({action:"proof_url",payment_id:payment.id});
+          window.open(result.url,"_blank","noopener");
+        }catch(error){msg.textContent=error.message;}
+        finally{proofButton.disabled=false;}
+      };
+      proofCell.appendChild(proofButton);
+      const actionCell=document.createElement("td");
+      if(["founder","manager"].includes(profile?.role)&&payment.status==="pending"){
+        const approve=document.createElement("button");
+        approve.type="button";approve.textContent="Aprobar";
+        approve.onclick=()=>reviewTournamentPayment(payment.id,"approved");
+        const reject=document.createElement("button");
+        reject.type="button";reject.className="danger";reject.textContent="Rechazar";
+        reject.onclick=()=>reviewTournamentPayment(payment.id,"rejected");
+        actionCell.append(approve,reject);
+      }else{
+        actionCell.textContent=payment.review_note||"—";
+      }
+      tr.append(teamCell,captainCell,amountCell,statusCell,proofCell,actionCell);
+      rows.appendChild(tr);
+    });
+    msg.textContent=(data||[]).length+" pagos registrados.";
+  }catch(error){
+    msg.textContent="No se pudieron cargar los pagos: "+error.message;
+  }
+}
+
+async function reviewTournamentPayment(paymentId,status){
+  const label=status==="approved"?"aprobar":"rechazar";
+  if(!confirm("¿Confirmás "+label+" este pago?"))return;
+  const note=prompt("Nota interna (opcional):")||"";
+  $("tournamentPaymentsMsg").textContent="Guardando revisión...";
+  try{
+    await tournamentRegistrationRequest({action:"review",payment_id:paymentId,status,note});
+    $("tournamentPaymentsMsg").textContent=status==="approved"?"Pago aprobado. El equipo quedó confirmado.":"Pago rechazado. El equipo sigue sin confirmar.";
+    await loadTournamentPayments();
+    await loadTournaments();
+    if(selectedTournament)await loadTournamentTeams();
+  }catch(error){
+    $("tournamentPaymentsMsg").textContent="No se pudo revisar el pago: "+error.message;
+  }
+}
+$("reloadTournamentPayments").onclick=loadTournamentPayments;
+
 // Inicialización del módulo
 async function initCompetition(){
 if(!canManageCompetition())return;
 
 $("competitionModule").classList.remove("hidden");
+$("tournamentPaymentsModule").classList.remove("hidden");
 await loadTournaments();
+await loadTournamentPayments();
 }
 
 start();
