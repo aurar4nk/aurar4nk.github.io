@@ -523,6 +523,12 @@ await loadPlayers();
 
 await load();
 await loadRecruitmentStatus();
+
+if(["founder","manager","hr"].includes(data.role)){
+  $("academyModule").classList.remove("hidden");
+  await loadAcademyApplications();
+}
+
 await initCompetition();
 }catch(err){
 $("loginmsg").textContent="Error al abrir el panel: "+(err?.message||String(err));
