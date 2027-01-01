@@ -564,6 +564,10 @@ return;
 }
 
 profile=data;
+  if(data.role==="founder"){
+  $("staffAccountsModule").classList.remove("hidden");
+  await loadStaffAccounts();
+  }
 $("login").classList.add("hidden");
 $("panel").classList.remove("hidden");
 $("identity").textContent=data.display_name+" · "+data.role;
