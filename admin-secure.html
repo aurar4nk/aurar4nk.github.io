@@ -962,7 +962,124 @@ $("q").oninput=draw;
 $("f").onchange=draw;
 $("reload").onclick=load;
 
+// ==================================
+// POSTULACIONES A4K ACADEMY
+// ==================================
 
+let academyApplications = [];
+let selectedAcademyApplication = null;
+
+async function loadAcademyApplications(){
+  $("academyMsg").textContent="Cargando postulaciones Academy...";
+
+  const {data,error}=await db.from("academy_applications")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    $("academyMsg").textContent="No se pudieron cargar: "+error.message;
+    return;
+  }
+
+  academyApplications=data||[];
+  drawAcademyApplications();
+}
+
+function drawAcademyApplications(){
+  const term=$("academySearch").value.trim().toLowerCase();
+  const filter=$("academyFilter").value;
+
+  const list=academyApplications.filter(a=>
+    (a.full_name+" "+a.nickname).toLowerCase().includes(term)&&
+    (!filter||a.status===filter)
+  );
+
+  $("academyRows").innerHTML=list.map(a=>`
+    <tr>
+      <td>${esc(a.full_name)}</td>
+      <td>${esc(a.nickname)}</td>
+      <td>${esc(a.country)}</td>
+      <td>${esc(a.level)}</td>
+      <td><span class="pill">${esc(a.status)}</span></td>
+      <td><button type="button" data-academy-id="${a.id}">Abrir</button></td>
+    </tr>
+  `).join("")||'<tr><td colspan="6">No hay postulaciones Academy.</td></tr>';
+
+  $("academyMsg").textContent=list.length+" postulaciones Academy";
+
+  document.querySelectorAll("[data-academy-id]").forEach(b=>{
+    b.onclick=()=>openAcademyApplication(b.dataset.academyId);
+  });
+}
+
+function openAcademyApplication(id){
+  selectedAcademyApplication=academyApplications.find(a=>a.id===id);
+  if(!selectedAcademyApplication)return;
+
+  const a=selectedAcademyApplication;
+
+  const pairs=[
+    ["Nombre completo",a.full_name],
+    ["Edad",a.age],
+    ["País",a.country],
+    ["Nickname",a.nickname],
+    ["ID de jugador",a.player_id],
+    ["Correo",a.contact_email],
+    ["Discord",a.discord],
+    ["Experiencia",a.experience],
+    ["Nivel",a.level],
+    ["Disponibilidad",a.availability],
+    ["Motivación",a.motivation]
+  ];
+
+  $("academyFields").innerHTML=pairs.map(([k,v])=>
+    `<div><small class="muted">${k}</small><br><b>${esc(v||"No informado")}</b></div>`
+  ).join("");
+
+  $("academyStatus").value=a.status;
+  $("academyDetail").classList.remove("hidden");
+  $("academyDetail").scrollIntoView({behavior:"smooth"});
+}
+
+$("academySearch").oninput=drawAcademyApplications;
+$("academyFilter").onchange=drawAcademyApplications;
+$("academyReload").onclick=loadAcademyApplications;
+
+$("academySave").onclick=async()=>{
+  if(!selectedAcademyApplication)return;
+
+  const status=$("academyStatus").value;
+
+  if(!confirm("¿Guardar el estado "+status+" para esta postulación?"))return;
+
+  $("academySave").disabled=true;
+  $("academyMsg").textContent="Guardando revisión...";
+
+  try{
+    const {data:{user}}=await db.auth.getUser();
+
+    const {error}=await db.from("academy_applications")
+      .update({
+        status,
+        reviewer_id:user.id,
+        reviewed_at:new Date().toISOString()
+      })
+      .eq("id",selectedAcademyApplication.id);
+
+    if(error)throw error;
+
+    $("academyDetail").classList.add("hidden");
+    selectedAcademyApplication=null;
+
+    await loadAcademyApplications();
+    $("academyMsg").textContent="Revisión guardada correctamente.";
+
+  }catch(error){
+    $("academyMsg").textContent="No se pudo guardar: "+error.message;
+  }finally{
+    $("academySave").disabled=false;
+  }
+};
   
 // ==================================
 // MODULO DE COMPETICION
