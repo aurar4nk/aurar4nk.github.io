@@ -625,7 +625,6 @@ async function loadStaffAccounts(){
     const result=await staffAccountRequest({action:"list"});
 
     (result.profiles||[]).forEach(p=>{
-        (result.profiles||[]).forEach(p=>{
       const tr=document.createElement("tr");
 
       [p.display_name,p.email,p.role,p.active?"Activo":"Pausado"].forEach(value=>{
@@ -690,20 +689,114 @@ async function loadStaffAccounts(){
       tr.appendChild(actionTd);
       rows.appendChild(tr);
     });
-if(error){
-$("loginmsg").textContent="Error de acceso: "+error.message;
-return;
+
+    msg.textContent="Usuarios cargados correctamente.";
+  }catch(err){
+    msg.textContent="Error: "+err.message;
+  }
 }
-await enter(data.user);
-}catch(err){
-$("loginmsg").textContent="Error inesperado: "+(err?.message||String(err));
-console.error("AURA login:",err);
+
+$("staffAccountsReload").onclick=loadStaffAccounts;
+
+$("staffInviteForm").onsubmit=async e=>{
+  e.preventDefault();
+
+  const name=$("staffInviteName").value.trim();
+  const email=$("staffInviteEmail").value.trim();
+  const role=$("staffInviteRole").value;
+  const msg=$("staffAccountsMsg");
+
+  if(!name||!email){
+    msg.textContent="Completá el nombre y el correo.";
+    return;
+  }
+
+  const btn=$("staffInviteForm").querySelector("button[type='submit']");
+  btn.disabled=true;
+  msg.textContent="Enviando invitación...";
+
+  try{
+    const result=await staffAccountRequest({
+      action:"invite",
+      display_name:name,
+      email:email,
+      role:role
+    });
+
+    msg.textContent=result.message||"Invitación enviada correctamente.";
+    $("staffInviteForm").reset();
+    await loadStaffAccounts();
+
+  }catch(err){
+    msg.textContent="Error: "+err.message;
+  }finally{
+    btn.disabled=false;
+  }
+};
+
+async function loadRecruitmentStatus(){
+  $("recruitmentStatus").textContent="Comprobando estado...";
+  const {data,error}=await db.rpc("get_recruitment_status");
+
+  if(error){
+    $("recruitmentStatus").textContent="No se pudo consultar el estado.";
+    $("recruitmentMsg").textContent=error.message;
+    return;
+  }
+
+  const result=Array.isArray(data)?data[0]:data;
+  const isOpen=typeof result==="boolean"?result:result?.is_open;
+
+  $("recruitmentStatus").textContent=
+    isOpen?"RECLUTAMIENTO ABIERTO":"RECLUTAMIENTO CERRADO";
+  $("recruitmentMsg").textContent="";
 }
+
+async function setRecruitmentStatus(isOpen){
+  const action=isOpen?"abrir":"cerrar";
+  if(!confirm("¿Confirmás "+action+" el reclutamiento?"))return;
+
+  $("recruitmentMsg").textContent="Guardando cambios...";
+  const {error}=await db.rpc("set_recruitment_status",{p_is_open:isOpen});
+
+  if(error){
+    $("recruitmentMsg").textContent="No se pudo cambiar el estado: "+error.message;
+    return;
+  }
+
+  await loadRecruitmentStatus();
+  $("recruitmentMsg").textContent="Estado actualizado correctamente.";
+}
+
+$("openRecruitment").onclick=()=>setRecruitmentStatus(true);
+$("closeRecruitment").onclick=()=>setRecruitmentStatus(false);
+
+$("lf").onsubmit=async e=>{
+  e.preventDefault();
+  $("loginmsg").textContent="Iniciando sesión...";
+  try{
+    if(!ready){
+      $("loginmsg").textContent="Falta configurar Supabase.";
+      return;
+    }
+    const {data,error}=await db.auth.signInWithPassword({
+      email:$("email").value.trim(),
+      password:$("pass").value
+    });
+    if(error){
+      $("loginmsg").textContent="Error de acceso: "+error.message;
+      return;
+    }
+    await enter(data.user);
+  }catch(err){
+    $("loginmsg").textContent="Error inesperado: "+(err?.message||String(err));
+    console.error("AURA login:",err);
+  }
 };
 
 $("logout").onclick=async()=>{
-await db.auth.signOut();
-location.reload();
+  await db.auth.signOut();
+  location.reload();
 };
 
 // ==================================
