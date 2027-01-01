@@ -2004,16 +2004,17 @@ async function loadTournamentPayments(){
   rows.replaceChildren();
   try{
     const {data,error}=await db.from("tournament_payments")
-      .select("id,amount_ars,status,created_at,review_note,tournament_id,tournament_teams(team_name,team_tag,captain_name,captain_whatsapp,captain_email),tournaments(name)")
+      .select("id,amount_ars,status,created_at,review_note,tournament_id,tournament_teams(team_name,team_tag,tournament_registration_contacts(captain_name,captain_whatsapp,captain_email)),tournaments(name)")
       .order("created_at",{ascending:false});
     if(error)throw error;
     (data||[]).forEach(payment=>{
       const team=payment.tournament_teams||{};
+      const contact=team.tournament_registration_contacts||{};
       const tr=document.createElement("tr");
       const teamCell=document.createElement("td");
       teamCell.textContent=(team.team_name||"Equipo")+(team.team_tag?" ["+team.team_tag+"]":"")+" · "+(payment.tournaments?.name||"Torneo");
       const captainCell=document.createElement("td");
-      captainCell.textContent=(team.captain_name||"Sin nombre")+" · "+(team.captain_whatsapp||"")+" · "+(team.captain_email||"");
+      captainCell.textContent=(contact.captain_name||"Sin nombre")+" · "+(contact.captain_whatsapp||"")+" · "+(contact.captain_email||"");
       const amountCell=document.createElement("td");
       amountCell.textContent="$"+Number(payment.amount_ars||0).toLocaleString("es-AR")+" ARS";
       const statusCell=document.createElement("td");
