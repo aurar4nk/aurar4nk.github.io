@@ -21,7 +21,26 @@ section.content{padding:105px clamp(22px,8vw,120px);border-top:1px solid #311b40
 @keyframes pulse{from{transform:scale(.94);opacity:.35}to{transform:scale(1.05);opacity:.8}}
 @media(max-width:760px){.cards{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}.hero{min-height:92svh}.hero-logo{width:min(330px,76vw)}section.content{padding-top:78px;padding-bottom:78px}.topbar{height:68px}.drawer{top:68px;height:calc(100vh - 68px)}}
 @media(max-width:480px){.cards{grid-template-columns:1fr}.form{grid-template-columns:1fr}.field.full{grid-column:auto}.brand span{font-size:13px}.hero p{letter-spacing:.13em}}
-  
+  .hero-inner::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 2%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 100vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(160, 32, 240, .38) 0%,
+    rgba(112, 0, 255, .22) 42%,
+    rgba(180, 0, 255, .08) 60%,
+    transparent 75%
+  );
+  filter: blur(28px);
+  pointer-events: none;
+  }
 .actions .btn {
   transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease, background .25s ease;
   cursor: pointer;
