@@ -625,107 +625,71 @@ async function loadStaffAccounts(){
     const result=await staffAccountRequest({action:"list"});
 
     (result.profiles||[]).forEach(p=>{
+        (result.profiles||[]).forEach(p=>{
       const tr=document.createElement("tr");
 
-      [p.display_name,p.email,p.role,p.active?"Activo":"Inactivo","Pendiente"].forEach(value=>{
+      [p.display_name,p.email,p.role,p.active?"Activo":"Pausado"].forEach(value=>{
         const td=document.createElement("td");
         td.textContent=value||"";
         tr.appendChild(td);
       });
 
+      const actionTd=document.createElement("td");
+
+      if(p.role!=="founder"){
+        const pauseBtn=document.createElement("button");
+        pauseBtn.type="button";
+        pauseBtn.className="secondary";
+        pauseBtn.textContent=p.active?"Pausar":"Reactivar";
+
+        pauseBtn.onclick=async()=>{
+          if(!confirm(p.active?"¿Pausar el acceso de este integrante?":"¿Reactivar el acceso de este integrante?"))return;
+          pauseBtn.disabled=true;
+          try{
+            await staffAccountRequest({
+              action:"update",
+              user_id:p.user_id,
+              display_name:p.display_name,
+              role:p.role,
+              active:!p.active
+            });
+            msg.textContent=p.active?"Integrante pausado.":"Integrante reactivado.";
+            await loadStaffAccounts();
+          }catch(err){
+            msg.textContent="Error: "+err.message;
+            pauseBtn.disabled=false;
+          }
+        };
+
+        const deleteBtn=document.createElement("button");
+        deleteBtn.type="button";
+        deleteBtn.className="secondary";
+        deleteBtn.textContent="Eliminar";
+
+        deleteBtn.onclick=async()=>{
+          if(!confirm("¿Eliminar definitivamente esta cuenta y su perfil? Esta acción no se puede deshacer."))return;
+          deleteBtn.disabled=true;
+          try{
+            const result=await staffAccountRequest({
+              action:"delete",
+              user_id:p.user_id
+            });
+            msg.textContent=result.message||"Cuenta eliminada.";
+            await loadStaffAccounts();
+          }catch(err){
+            msg.textContent="Error: "+err.message;
+            deleteBtn.disabled=false;
+          }
+        };
+
+        actionTd.append(pauseBtn,deleteBtn);
+      }else{
+        actionTd.textContent="Protegido";
+      }
+
+      tr.appendChild(actionTd);
       rows.appendChild(tr);
     });
-
-    msg.textContent="Usuarios cargados correctamente.";
-  }catch(err){
-    msg.textContent="Error: "+err.message;
-  }
-}
-
-$("staffAccountsReload").onclick=loadStaffAccounts;
-  $("staffInviteForm").onsubmit=async e=>{
-  e.preventDefault();
-
-  const name=$("staffInviteName").value.trim();
-  const email=$("staffInviteEmail").value.trim();
-  const role=$("staffInviteRole").value;
-  const msg=$("staffAccountsMsg");
-
-  if(!name||!email){
-    msg.textContent="Completá el nombre y el correo.";
-    return;
-  }
-
-  const btn=$("staffInviteForm").querySelector("button[type='submit']");
-  btn.disabled=true;
-  msg.textContent="Enviando invitación...";
-
-  try{
-    const result=await staffAccountRequest({
-      action:"invite",
-      display_name:name,
-      email:email,
-      role:role
-    });
-
-    msg.textContent=result.message||"Invitación enviada correctamente.";
-    $("staffInviteForm").reset();
-    await loadStaffAccounts();
-
-  }catch(err){
-    msg.textContent="Error: "+err.message;
-  }finally{
-    btn.disabled=false;
-  }
-};
-async function loadRecruitmentStatus(){
-$("recruitmentStatus").textContent="Comprobando estado...";
-const {data,error}=await db.rpc("get_recruitment_status");
-
-if(error){
-$("recruitmentStatus").textContent="No se pudo consultar el estado.";
-$("recruitmentMsg").textContent=error.message;
-return;
-}
-
-const result=Array.isArray(data)?data[0]:data;
-const isOpen=typeof result==="boolean"?result:result?.is_open;
-
-$("recruitmentStatus").textContent=
-isOpen?"RECLUTAMIENTO ABIERTO":"RECLUTAMIENTO CERRADO";
-$("recruitmentMsg").textContent="";
-}
-
-async function setRecruitmentStatus(isOpen){
-const action=isOpen?"abrir":"cerrar";
-if(!confirm("¿Confirmás "+action+" el reclutamiento?"))return;
-
-$("recruitmentMsg").textContent="Guardando cambios...";
-const {error}=await db.rpc("set_recruitment_status",{p_is_open:isOpen});
-
-if(error){
-$("recruitmentMsg").textContent="No se pudo cambiar el estado: "+error.message;
-return;
-}
-await loadRecruitmentStatus();
-$("recruitmentMsg").textContent="Estado actualizado correctamente.";
-}
-
-$("openRecruitment").onclick=()=>setRecruitmentStatus(true);
-$("closeRecruitment").onclick=()=>setRecruitmentStatus(false);
-
-$("lf").onsubmit=async e=>{
-e.preventDefault();
-$("loginmsg").textContent="Iniciando sesión...";
-try{
-if(!ready){
-$("loginmsg").textContent="Falta configurar Supabase.";
-return;
-}
-const {data,error}=await db.auth.signInWithPassword({
-email:$("email").value.trim(),
-password:$("pass").value
-});
 if(error){
 $("loginmsg").textContent="Error de acceso: "+error.message;
 return;
