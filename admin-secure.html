@@ -881,7 +881,9 @@ document.querySelectorAll("[data-history-player]").forEach(b=>{
 b.onclick=()=>showHistory(b.dataset.historyPlayer);
 });
 }
-
+document.querySelectorAll("[data-delete-player]").forEach(b=>{
+ b.onclick=()=>deletePlayer(b.dataset.deletePlayer);
+});
 function resetPlayerForm(){
 $("pf").reset();
 $("playerId").value="";
