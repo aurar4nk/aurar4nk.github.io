@@ -592,7 +592,57 @@ $("loginmsg").textContent="Error al abrir el panel: "+(err?.message||String(err)
 console.error("AURA enter:",err);
 }
 }
+async function staffAccountRequest(payload){
+  const {data:{session}}=await db.auth.getSession();
+  if(!session)throw new Error("Tu sesión expiró. Volvé a ingresar.");
 
+  const response=await fetch(
+    "https://irbhvfpoxmlfmvpwxqhp.supabase.co/functions/v1/staff-account-manager",
+    {
+      method:"POST",
+      headers:{
+        "Content-Type":"application/json",
+        "Authorization":"Bearer "+session.access_token,
+        "apikey":AURA_SUPABASE_ANON_KEY
+      },
+      body:JSON.stringify(payload)
+    }
+  );
+
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(result.error||"Error de conexión.");
+  return result;
+}
+
+async function loadStaffAccounts(){
+  const rows=$("staffAccountsRows");
+  const msg=$("staffAccountsMsg");
+
+  msg.textContent="Cargando usuarios...";
+  rows.replaceChildren();
+
+  try{
+    const result=await staffAccountRequest({action:"list"});
+
+    (result.profiles||[]).forEach(p=>{
+      const tr=document.createElement("tr");
+
+      [p.display_name,p.email,p.role,p.active?"Activo":"Inactivo","Pendiente"].forEach(value=>{
+        const td=document.createElement("td");
+        td.textContent=value||"";
+        tr.appendChild(td);
+      });
+
+      rows.appendChild(tr);
+    });
+
+    msg.textContent="Usuarios cargados correctamente.";
+  }catch(err){
+    msg.textContent="Error: "+err.message;
+  }
+}
+
+$("staffAccountsReload").onclick=loadStaffAccounts;
 async function loadRecruitmentStatus(){
 $("recruitmentStatus").textContent="Comprobando estado...";
 const {data,error}=await db.rpc("get_recruitment_status");
