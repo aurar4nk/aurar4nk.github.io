@@ -72,3 +72,87 @@
   table{font-size:12px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* ── AURA SIGNATURE PAGES · HOME / PLAYERS / CONTROL ── */
+@media screen{
+  /* Public home */
+  .topbar{height:76px;padding-inline:clamp(18px,6vw,92px);background:rgba(8,6,13,.82)!important}
+  .brand img{border-radius:13px;box-shadow:0 0 26px rgba(151,65,255,.22)}
+  .menu-btn{width:48px;height:46px;border-radius:14px;background:rgba(37,20,53,.88)!important;border-color:var(--aura-line-strong)!important}
+  .drawer{background:rgba(13,9,20,.97)!important;backdrop-filter:blur(22px);border-left-color:var(--aura-line-strong)!important}
+  .drawer a{border-radius:12px!important;padding:14px 15px!important}
+  .drawer a:hover,.drawer a.active{background:rgba(135,61,194,.18)!important;border-color:var(--aura-line)!important}
+  .hero{isolation:isolate}
+  .hero-logo{filter:drop-shadow(0 0 38px rgba(150,56,255,.34))}
+  .hero h1{text-wrap:balance;text-shadow:0 0 34px rgba(160,75,255,.22)}
+  .hero p{max-width:700px;margin-inline:auto;line-height:1.8}
+  .actions{gap:12px}
+  .actions .btn{min-width:168px;padding:14px 21px}
+  section.content{position:relative;border-top-color:var(--aura-line)!important}
+  section.content:nth-of-type(even){background:linear-gradient(180deg,#0b0811,#08070d)!important}
+  .section-head{margin-bottom:42px}
+  .section-head h2{max-width:760px;text-wrap:balance}
+  .cards{gap:18px}
+  .cards .card{min-height:180px;padding:25px!important;border-radius:18px!important}
+  .cards .card h3{font-size:17px}
+  .cards .card p{line-height:1.75}
+  .cards .card .num{display:inline-flex;padding:6px 9px;border:1px solid var(--aura-line);border-radius:8px;background:rgba(136,65,196,.12)}
+  .split{gap:clamp(24px,5vw,64px)}
+  .split>.panel{padding:clamp(22px,4vw,38px)!important}
+  .stats .stat{border-radius:15px!important;padding:22px 14px!important}
+  .tournament-feature{border-radius:20px!important;background:radial-gradient(ellipse at 90% 0%,rgba(153,66,255,.22),transparent 48%),linear-gradient(140deg,#1b1028,#0b0811)!important;box-shadow:var(--aura-shadow)}
+  .tournament-feature:hover{transform:translateY(-3px);border-color:var(--aura-violet)}
+  .footer{background:#07060b!important}
+  /* AURA PLAYERS */
+  .social-nav{padding:7px;border:1px solid var(--aura-line);border-radius:15px;background:rgba(15,11,21,.82)}
+  .social-nav button{flex:1 1 auto;min-height:42px;padding:10px 14px!important;border-radius:10px!important;background:transparent!important;border-color:transparent!important;color:#cbbbd8!important}
+  .social-nav button.active{background:linear-gradient(115deg,#7024c7,#9c4ce8)!important;color:white!important;box-shadow:0 7px 20px rgba(119,42,190,.2)}
+  #profileArea>.grid{align-items:start}
+  #profileArea .cv-banner{border-radius:21px!important;padding:clamp(17px,3vw,27px)!important;background:radial-gradient(ellipse at 4% 0%,rgba(130,47,205,.35),transparent 52%),linear-gradient(135deg,#191027,#0b0811 72%,#170c25)!important}
+  #profileArea .cv-details{gap:16px}
+  #profileArea .cv-label{letter-spacing:.16em}
+  #profileArea .profile-preview{border-bottom:1px solid var(--aura-line);padding-bottom:20px}
+  #profileArea .list .item{padding:15px 17px!important}
+  #editProfileArea .card,#settingsArea .card{border-radius:18px!important}
+  .avatar-upload{border-radius:15px!important;background:linear-gradient(130deg,rgba(113,54,160,.12),rgba(13,10,19,.8))!important}
+  .avatar-upload:hover{border-color:#bd7cff!important;box-shadow:0 0 25px rgba(145,55,255,.1)}
+  .settings-grid{gap:16px}
+  .settings-box{border-radius:15px!important}
+  /* Staff and admin workspaces */
+  .login{padding:clamp(20px,4vw,34px)!important;border-radius:22px!important;background:linear-gradient(145deg,rgba(27,18,39,.98),rgba(11,9,16,.98))!important}
+  #panel>.card,.wrap>.card{border-radius:18px!important}
+  .tabs{padding:7px;border:1px solid var(--aura-line);border-radius:15px;background:rgba(13,10,18,.8);margin:14px 0 18px}
+  .tabs button{flex:0 0 auto;min-height:40px;padding:10px 14px!important}
+  .scroll{border:1px solid var(--aura-line);border-radius:13px;background:rgba(8,7,13,.48)}
+  .scroll table{min-width:650px}
+  .scroll th{position:sticky;top:0;z-index:1}
+  .row{row-gap:10px}
+  .field{gap:8px}
+  .field label,.field>label{font-weight:800;letter-spacing:.025em}
+  .status{padding-top:5px}
+  #identity{border:1px solid var(--aura-line);border-radius:12px;padding:9px 13px;background:rgba(125,60,180,.1)}
+}
+@media screen and (max-width:760px){
+  .topbar{height:68px;padding-inline:15px}
+  .drawer{top:68px;height:calc(100vh - 68px);padding:18px}
+  .hero{padding-inline:17px}
+  .hero h1{letter-spacing:.015em}
+  section.content{padding-inline:18px!important}
+  .cards{grid-template-columns:1fr 1fr}
+  .cards .card{min-height:0;padding:18px!important}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .actions .btn{flex:1 1 145px}
+  .social-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .social-nav button{width:100%}
+  .tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}
+  .tabs button{white-space:nowrap}
+}
+@media screen and (max-width:480px){
+  .cards{grid-template-columns:1fr}
+  .stats{grid-template-columns:1fr 1fr}
+  .hero-logo{width:min(300px,78vw)}
+  .section-head h2{font-size:clamp(28px,9vw,38px)}
+  .actions .btn{width:100%}
+  #profileArea .cv-details{grid-template-columns:1fr 1fr}
+  .scroll{margin-inline:-2px}
+}
