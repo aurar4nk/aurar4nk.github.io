@@ -368,6 +368,7 @@ section.content{padding:105px clamp(22px,8vw,120px);border-top:1px solid #311b40
   <a href="#parte">SÉ PARTE</a>
   <a href="#sponsor">SPONSOR</a>
   <a href="#liga">LIGA</a>
+  <a href="#aura-news">AURA NEWS</a>
   <a href="#entrenamiento">ENTRENAMIENTO</a>
   <a href="admin.html">PANEL ADMINISTRATIVO</a>
   <div class="social-note">AURA R4NK ESPORTS · DOMINA EL AURA</div>
@@ -692,6 +693,11 @@ section.content{padding:105px clamp(22px,8vw,120px);border-top:1px solid #311b40
 </a>
 
 </section>
+<section class="content" id="aura-news">
+<div class="section-head"><div class="kicker">NOTICIAS OFICIALES</div><h2>AURA <span class="accent">NEWS.</span></h2><p>Torneos, anuncios, resultados y novedades de nuestra comunidad.</p></div>
+<div id="homeNewsList" class="cards"><article class="card"><p>Consultando novedades...</p></article></div>
+<a href="blog.html" class="tournament-feature"><div class="kicker">AURA R4NK · INFORMACIÓN OFICIAL</div><h3>VISITÁ <span class="accent">AURA NEWS</span></h3><p>Todos nuestros comunicados y novedades en un solo lugar.</p><div class="tournament-action"><span>VER TODAS LAS NOTICIAS</span><span>→</span></div></a>
+</section>
 <section class="content" id="entrenamiento">
  <div class="section-head"><div class="kicker">FORMACIÓN</div><h2>A4K <span class="accent">ACADEMY.</span></h2><p>Formación competitiva, desarrollo táctico y evolución constante dentro de Free Fire.</p></div>
 <div class="stats academy-stats"><div class="stat"><strong>16+</strong><span>Edad mínima</span></div><div class="stat"><strong>15 días</strong><span>Evaluación inicial</span></div><div class="stat"><strong>3 / semana</strong><span>Sesiones</span></div><div class="stat"><strong>60 min</strong><span>Por sesión</span></div><div class="stat"><strong>70%</strong><span>Asistencia mínima</span></div><div class="stat"><strong>Abierto</strong><span>Nivel de ingreso</span></div></div>
@@ -1006,6 +1012,17 @@ async function loadPublicTournaments(){
 }
 
 loadPublicTournaments();
+async function loadHomeNews(){
+ const target=document.getElementById("homeNewsList"); if(!target)return;
+ try{
+  const client=window.supabase.createClient(window.AURA_SUPABASE_URL,window.AURA_SUPABASE_ANON_KEY);
+  const {data,error}=await client.from("aura_news_posts").select("id,title,excerpt,category,cover_image_url,published_at,is_featured").eq("status","published").not("published_at","is",null).lte("published_at",new Date().toISOString()).order("is_featured",{ascending:false}).order("published_at",{ascending:false}).limit(3);
+  if(error)throw error;
+  if(!data||!data.length){target.innerHTML='<article class="card"><div class="num">AURA NEWS</div><h3>PRÓXIMAMENTE</h3><p>Las novedades oficiales de AURA R4NK se publicarán acá.</p></article>';return;}
+  target.innerHTML=data.map(p=>'<article class="card">'+(p.cover_image_url?'<img src="'+String(p.cover_image_url).replace(/["<>]/g,"")+'" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:7px;margin-bottom:14px">':'')+'<div class="num">'+String(p.category||"NOTICIA").replace(/[&<>"]/g,"")+'</div><h3>'+String(p.title||"").replace(/[&<>"]/g,"")+'</h3><p>'+String(p.excerpt||"").replace(/[&<>"]/g,"")+'</p><p style="margin-top:14px"><a class="btn" href="blog.html#'+p.id+'">LEER MÁS</a></p></article>').join("");
+ }catch(e){console.error(e);target.innerHTML='<article class="card"><p>Las noticias no están disponibles en este momento.</p></article>';}
+}
+loadHomeNews();
 
 checkRecruitmentStatus();
 function closeMenu(){drawer.classList.remove('open');btn.setAttribute('aria-expanded','false');btn.textContent='☰'}
