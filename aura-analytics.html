@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AURA ANALYTICS | AURA R4NK</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<link rel="stylesheet" href="aura-design-system.css?v=20270102">
+<script src="aura-language-es.js?v=20270102" defer></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08060b;color:#fff;font:14px system-ui}.wrap{max-width:1180px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;background:#100a16;border-bottom:1px solid #54316b}.top a{color:#d7aaff;text-decoration:none}.card{background:#15101b;border:1px solid #493057;border-radius:16px;padding:18px;margin:14px 0}.muted{color:#b9aec2}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric{background:linear-gradient(145deg,#21142e,#100b17);border:1px solid #69418a;border-radius:15px;padding:17px}.metric small{color:#b9aec2}.metric strong{display:block;font-size:clamp(25px,4vw,36px);color:#d9b5ff;margin-top:7px}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.barlist{display:grid;gap:12px}.barrow{display:grid;grid-template-columns:105px 1fr 45px;gap:10px;align-items:center}.track{height:10px;background:#2b2035;border-radius:20px;overflow:hidden}.fill{height:100%;background:linear-gradient(90deg,#7024c7,#c18aff);border-radius:20px}.btn{background:#7024c7;color:white;border:0;border-radius:10px;padding:10px 14px;font-weight:800;cursor:pointer}.btn.secondary{background:#30223e}.login{max-width:420px;margin:10vh auto}#status{min-height:22px}@media(max-width:760px){.wrap{padding:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}.barrow{grid-template-columns:85px 1fr 35px}}@media(max-width:380px){.grid{grid-template-columns:1fr 1fr}.metric{padding:13px}}
+</style>
+</head>
+<body>
+<header class="top"><b>AURA <span style="color:#bd83ff">ANALYTICS</span></b><nav><a href="admin-secure.html">← Volver al panel</a></nav></header>
+<main class="wrap">
+<section id="login" class="card login">
+<h2>Acceso al centro de estadísticas</h2><p class="muted">Ingresá con tu cuenta autorizada de AURA R4NK.</p>
+<form id="loginForm"><label class="field">Correo<input id="email" type="email" required></label><label class="field">Contraseña<input id="password" type="password" required></label><button class="btn">Ingresar</button></form><p id="loginMsg" class="muted"></p>
+</section>
+<section id="dashboard" hidden>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h1 style="margin:0">Centro de estadísticas</h1><p class="muted" id="identity">Indicadores de la organización</p></div><button class="btn secondary" id="refresh">↻ Actualizar datos</button><button class="btn secondary" id="logout">Cerrar sesión</button></div><p id="status" class="muted"></p></div>
+<div class="grid">
+<div class="metric"><small>Jugadores registrados</small><strong id="players">—</strong></div>
+<div class="metric"><small>Torneos totales</small><strong id="tournaments">—</strong></div>
+<div class="metric"><small>Equipos inscriptos</small><strong id="teams">—</strong></div>
+<div class="metric"><small>Partidas cargadas</small><strong id="matches">—</strong></div>
+<div class="metric"><small>Postulaciones recibidas</small><strong id="applications">—</strong></div>
+<div class="metric"><small>Resultados registrados</small><strong id="results">—</strong></div>
+<div class="metric"><small>Pagos pendientes</small><strong id="pending">—</strong></div>
+<div class="metric"><small>Pagos aprobados</small><strong id="approved">—</strong></div>
+</div>
+<div class="two">
+<section class="card"><h2>Estado de torneos</h2><div id="tournamentBars" class="barlist muted">Cargando…</div></section>
+<section class="card"><h2>Estado de postulaciones</h2><div id="applicationBars" class="barlist muted">Cargando…</div></section>
+</div>
+<section class="card"><h2>Actividad reciente</h2><div id="recent" class="muted">Cargando…</div></section>
+<p class="muted">Los indicadores respetan los permisos de tu cuenta. Los importes y comprobantes de pago no se muestran en este panel.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const ready=window.AURA_SUPABASE_URL&&window.AURA_SUPABASE_ANON_KEY;
+let db,staff;
+const roles=["founder","co_founder","manager","hr"];
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function boot(){
+ if(!ready){$("loginMsg").textContent="No se encontró la configuración de Supabase.";return;}
+ db=window.supabase.createClient(AURA_SUPABASE_URL,AURA_SUPABASE_ANON_KEY);
+ const {data:{session}}=await db.auth.getSession();if(session)await enter(session.user);
+}
+async function enter(user){
+ $("loginMsg").textContent="Verificando permisos…";
+ const {data,error}=await db.from("staff_profiles").select("display_name,role,active").eq("user_id",user.id).maybeSingle();
+ if(error||!data){$("loginMsg").textContent="No se pudo verificar el perfil autorizado.";return;}
+ if(!data.active||!roles.includes(data.role)){$("loginMsg").textContent="Tu rol no tiene acceso a AURA ANALYTICS.";return;}
+ staff=data;$("identity").textContent=data.display_name+" · "+({founder:"Founder",co_founder:"Co-fundador",manager:"Manager",hr:"Recursos Humanos"}[data.role]);
+ $("login").hidden=true;$("dashboard").hidden=false;await load();
+}
+async function count(table,query){let q=db.from(table).select("*",{count:"exact",head:true});if(query)q=query(q);const {count,error}=await q;return {count:count??0,error};}
+function bars(target,items){
+ const max=Math.max(1,...items.map(x=>x.value));
+ $(target).innerHTML=items.length?items.map(x=>'<div class="barrow"><span>'+esc(x.label)+'</span><div class="track"><div class="fill" style="width:'+Math.round(x.value/max*100)+'%"></div></div><b>'+x.value+'</b></div>').join(""):'<p class="muted">Sin datos disponibles.</p>';
+}
+async function load(){
+ $("status").textContent="Actualizando indicadores…";
+ const specs=[
+ ["players","players"],["tournaments","tournaments"],["teams","tournament_teams"],["matches","tournament_matches"],["applications","recruitment_applications"],["results","tournament_match_results"],
+ ["pending","tournament_payments",q=>q.eq("status","pending")],["approved","tournament_payments",q=>q.eq("status","approved")]
+ ];
+ const values=await Promise.all(specs.map(async s=>({id:s[0],...(await count(s[1],s[2]))})));
+ values.forEach(v=>$(v.id).textContent=v.error?"—":v.count.toLocaleString("es-AR"));
+ const [tRes,aRes,mRes,pRes]=await Promise.all([
+ db.from("tournaments").select("status"),db.from("recruitment_applications").select("status"),
+ db.from("tournament_matches").select("id,created_at").order("created_at",{ascending:false}).limit(5),
+ db.from("tournament_payments").select("status").limit(500)
+ ]);
+ if(!tRes.error){const labels={draft:"Borrador",registration:"Inscripción",in_progress:"En curso",completed:"Finalizado",cancelled:"Cancelado"};const tally={};(tRes.data||[]).forEach(x=>tally[x.status]=(tally[x.status]||0)+1);bars("tournamentBars",Object.entries(tally).map(([k,v])=>({label:labels[k]||k,value:v})));}
+ else $("tournamentBars").textContent="No se pudieron consultar los estados de torneos.";
+ if(!aRes.error){const tally={};(aRes.data||[]).forEach(x=>tally[x.status||"Sin estado"]=(tally[x.status||"Sin estado"]||0)+1);bars("applicationBars",Object.entries(tally).map(([label,value])=>({label,value})));}
+ else $("applicationBars").textContent="No se pudieron consultar los estados de postulaciones.";
+ if(!mRes.error&&mRes.data?.length){$("recent").innerHTML=mRes.data.map(x=>'<div style="padding:9px 0;border-bottom:1px solid #ffffff18">Partida registrada · '+esc(new Date(x.created_at).toLocaleString("es-AR"))+'</div>').join("");}
+ else $("recent").textContent="Todavía no hay partidas recientes o no se pueden consultar.";
+ if(pRes.error){$("pending").textContent="—";$("approved").textContent="—";}
+ $("status").textContent="Datos actualizados: "+new Date().toLocaleString("es-AR")+".";
+}
+$("loginForm").onsubmit=async e=>{e.preventDefault();$("loginMsg").textContent="Ingresando…";const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){$("loginMsg").textContent="No se pudo iniciar sesión: "+error.message;return;}await enter(data.user);};
+$("refresh").onclick=load;$("logout").onclick=async()=>{await db.auth.signOut();location.reload();};
+boot();
+</script>
+</body></html>
