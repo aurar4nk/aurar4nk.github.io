@@ -29,7 +29,12 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 @media(max-width:600px){.grid{grid-template-columns:1fr}.wrap{padding:12px}}
 </style>
   <link rel="stylesheet" href="aura-design-system.css?v=20270102">
-<style id="aura-password-eye-style">.aura-password-wrap{position:relative!important;width:100%;display:block}.aura-password-wrap>input[type=password],.aura-password-wrap>input[type=text]{width:100%;padding-right:48px!important}.aura-password-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);z-index:3;border:0!important;background:transparent!important;color:#cba5ff!important;padding:7px!important;margin:0!important;min-width:34px;min-height:34px;border-radius:8px!important;cursor:pointer;font-size:18px!important;line-height:1;box-shadow:none!important}.aura-password-toggle:focus-visible{outline:2px solid #bd7cff;outline-offset:2px}</style></head>
+<style id="aura-password-eye-style">.aura-password-wrap{position:relative!important;width:100%;display:block}.aura-password-wrap>input[type=password],.aura-password-wrap>input[type=text]{width:100%;padding-right:48px!important}.aura-password-toggle{position:absolute;right:7px;top:50%;transform:translateY(-50%);z-index:3;border:0!important;background:transparent!important;color:#cba5ff!important;padding:7px!important;margin:0!important;min-width:34px;min-height:34px;border-radius:8px!important;cursor:pointer;font-size:18px!important;line-height:1;box-shadow:none!important}.aura-password-toggle:focus-visible{outline:2px solid #bd7cff;outline-offset:2px}</style>
+<style id="aura-admin-roster-ui">
+.division-shortcuts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0 12px}.division-shortcuts button{min-height:44px;padding:9px 10px!important;background:rgba(42,27,57,.85)!important;border:1px solid rgba(190,132,255,.2)!important;border-radius:12px!important;font-size:11px;white-space:nowrap}.division-shortcuts button.active{background:linear-gradient(120deg,#7024c7,#9c4ce8)!important;border-color:#c18aff!important;box-shadow:0 0 18px rgba(145,55,255,.2)}#playersModule>h2{font-size:clamp(22px,4vw,30px)}#playerForm{padding:18px;margin:16px 0;border:1px solid rgba(190,132,255,.22);border-radius:16px;background:rgba(8,6,13,.45)}#playersModule .scroll{margin-top:14px}#playersModule .row button{min-height:43px}
+@media(max-width:760px){.division-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.division-shortcuts button:last-child{grid-column:1/-1}}
+</style>
+</head>
 
 <body>
 <main class="wrap">
@@ -67,11 +72,18 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 <!-- GESTION DE JUGADORES -->
 <div class="card hidden" id="playersModule">
 <h2 class="section-title">Gestión de jugadores</h2>
-<p class="muted">Administración del Clan, División Competitiva y Roster A4K.</p>
+<p class="muted">Administrá en un mismo lugar los integrantes del Clan, Competitivo, A4K Academy y Roster.</p>
 
+<div class="division-shortcuts" aria-label="Accesos rápidos por división">
+<button type="button" data-division-shortcut="clan">♧ Clan</button>
+<button type="button" data-division-shortcut="competitive">⚔ Competitivo</button>
+<button type="button" data-division-shortcut="academy">✦ Academy</button>
+<button type="button" data-division-shortcut="roster-a4k">♜ Roster A4K</button>
+<button type="button" data-division-shortcut="">Todos</button>
+</div>
 <div class="row">
-<button id="newPlayer">+ Registrar jugador</button>
-<button id="refreshPlayers" class="secondary">Actualizar lista</button>
+<button id="newPlayer">＋ Agregar integrante</button>
+<button id="refreshPlayers" class="secondary">↻ Actualizar</button>
 </div>
 
 <p id="playerMsg" class="muted"></p>
@@ -137,7 +149,7 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 
 <hr>
 
-<h3>Plantilla de jugadores</h3>
+<h3>Integrantes de la organización</h3>
 <div class="grid">
 <label class="field">Buscar jugador
 <input id="playerSearch" placeholder="Nickname o ID">
@@ -840,6 +852,16 @@ return;
 }
 
 divisions=data||[];
+
+document.querySelectorAll("[data-division-shortcut]").forEach(button=>{
+button.onclick=()=>{
+const slug=button.dataset.divisionShortcut;
+const division=divisions.find(d=>d.slug===slug);
+$("divisionFilter").value=division?division.id:"";
+drawPlayers();
+document.querySelectorAll("[data-division-shortcut]").forEach(x=>x.classList.toggle("active",x===button));
+};
+});
 
 $("pDivision").innerHTML=divisions.map(d=>
 `<option value="${d.id}">${esc(d.name)}</option>`
