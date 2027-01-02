@@ -1201,8 +1201,8 @@ $("rows").innerHTML=a.map(x=>`
 <td>${esc(x.country)}</td>
 <td><span class="pill">${esc(x.status)}</span></td>
 <td>
-<button data-id="${x.id}">Abrir</button>
-<button type="button" class="danger" data-delete-application="${x.id}">Eliminar</button>
+<button type="button" data-id="${x.id}">Abrir</button>
+<button type="button" class="danger" data-delete-application="${x.id}" onclick="event.preventDefault();event.stopPropagation();">🗑 Eliminar</button>
 </td>
 </tr>
 `).join("")||'<tr><td colspan="6">Sin resultados.</td></tr>';
@@ -1213,21 +1213,37 @@ document.querySelectorAll("[data-id]").forEach(b=>{
 b.onclick=()=>openRecord(b.dataset.id);
 });
   document.querySelectorAll("[data-delete-application]").forEach(b=>{
-b.onclick=()=>deleteApplication(b.dataset.deleteApplication);
+b.onclick=async()=>{
+  const id=b.dataset.deleteApplication;
+  b.disabled=true;
+  b.textContent="Eliminando...";
+  try{
+    await deleteApplication(id);
+  }finally{
+    b.disabled=false;
+    b.textContent="🗑 Eliminar";
+  }
+};
 });
 }
 async function deleteApplication(id){
 const application=records.find(x=>x.id===id);
 if(!application)return;
 
-if(!confirm("¿Eliminar definitivamente la postulación de "+application.nickname+"? Esta acción no se puede deshacer."))return;
+if(!confirm("¿Eliminar definitivamente la postulación de "+(application.nickname||application.full_name||"este postulante")+"? Esta acción no se puede deshacer."))return;
 
-const {error}=await db.from("recruitment_applications")
+$("msg").textContent="Eliminando postulación...";
+const {data:deleted,error}=await db.from("recruitment_applications")
 .delete()
-.eq("id",id);
+.eq("id",id)
+.select("id");
 
 if(error){
-alert(error.message);
+$("msg").textContent="No se pudo eliminar la postulación: "+error.message;
+return;
+}
+if(!deleted||deleted.length===0){
+$("msg").textContent="No se eliminó ningún registro. Revisá los permisos de eliminación (RLS) de recruitment_applications.";
 return;
 }
 
@@ -1238,7 +1254,7 @@ $("empty").classList.remove("hidden");
 }
 
 await load();
-alert("Postulación eliminada correctamente.");
+$("msg").textContent="Postulación eliminada correctamente.";
 }
 function openRecord(id){
 chosen=records.find(x=>x.id===id);
