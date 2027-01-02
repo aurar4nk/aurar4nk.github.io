@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#08060b"><title>Resultados y MVP | AURA R4NK</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08060b;color:#fff;font:15px/1.6 system-ui}.wrap{max-width:1100px;margin:auto;padding:24px}.hero{padding:26px 0 18px;border-bottom:1px solid #392447}.eyebrow{color:#bd80ff;letter-spacing:.18em;font-size:12px;font-weight:800}.hero h1{margin:6px 0;font-size:clamp(28px,5vw,42px)}.muted{color:#b9adbf}.card{background:#15101b;border:1px solid #392447;border-radius:14px;padding:18px;margin:20px 0}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}select,button{background:#0b0810;color:#fff;border:1px solid #65417d;border-radius:8px;padding:11px 14px;font:inherit}button{background:#7200d9;font-weight:700;cursor:pointer}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;padding:12px;border-bottom:1px solid #ffffff18}th{font-size:12px;color:#cda5ef;letter-spacing:.06em}.rank{font-weight:800;color:#d4aaff}.empty{padding:22px;text-align:center;color:#b9adbf}.mvpgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}.mvp{background:#0e0a14;border:1px solid #513366;border-radius:10px;padding:14px}.mvp strong{display:block;font-size:18px}.mvp small{color:#b9adbf}@media(max-width:600px){.wrap{padding:14px}.card{padding:13px}}
+</style></head><body><main class="wrap"><header class="hero"><div class="eyebrow">AURA R4NK · COMPETITIVE</div><h1>Resultados oficiales</h1><p class="muted">Tabla de posiciones, puntos acumulados y jugadores destacados.</p><a href="index.html" style="color:#cda5ef">← Volver al inicio</a></header>
+<section class="card"><div class="row"><label for="tournament">Seleccionar torneo</label><select id="tournament"><option value="">Cargando torneos...</option></select><button id="reload">Actualizar</button></div><p id="status" class="muted">Conectando...</p></section>
+<section class="card"><h2>Tabla general</h2><p class="muted">Puntos por posición + eliminaciones, acumulados entre partidas finalizadas.</p><div class="scroll"><table><thead><tr><th>#</th><th>EQUIPO</th><th>PARTIDAS</th><th>KILLS</th><th>PTS. POSICIÓN</th><th>TOTAL</th></tr></thead><tbody id="standings"><tr><td colspan="6" class="empty">Seleccioná un torneo.</td></tr></tbody></table></div></section>
+<section class="card"><h2>MVP del torneo</h2><p class="muted">Ranking de jugadores destacados según las kills MVP registradas por el staff en cada partida.</p><div id="mvps" class="mvpgrid"><p class="empty">Todavía no hay MVP cargados.</p></div></section>
+<section class="card"><h2>Resultados por partida</h2><div id="matches"><p class="empty">Seleccioná un torneo para consultar sus resultados.</p></div></section>
+<footer class="muted" style="text-align:center;padding:20px">AURA R4NK · Resultados sujetos a revisión oficial del staff.</footer></main>
+<script>
+const $=id=>document.getElementById(id);let db, tournaments=[];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function init(){
+ if(!window.AURA_SUPABASE_URL||!window.AURA_SUPABASE_ANON_KEY){$("status").textContent="No se pudo cargar la configuración.";return;}
+ db=window.supabase.createClient(AURA_SUPABASE_URL,AURA_SUPABASE_ANON_KEY);
+ const {data,error}=await db.from("tournaments").select("id,name,status").in("status",["registration","in_progress","completed"]).order("created_at",{ascending:false});
+ if(error){$("status").textContent="No se pudieron cargar los torneos: "+error.message;return;}
+ tournaments=data||[];
+ $("tournament").innerHTML=tournaments.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join("")||'<option value="">No hay torneos publicados</option>';
+ if(tournaments.length)await loadTournament(tournaments[0].id);else $("status").textContent="Todavía no hay torneos publicados.";
+}
+async function loadTournament(id){
+ if(!id)return;
+ $("status").textContent="Cargando resultados...";
+ const {data:matches,error:me}=await db.from("tournament_matches").select("id,match_number,title,stage,status").eq("tournament_id",id).order("match_number",{ascending:true});
+ if(me){$("status").textContent="Error al cargar partidas: "+me.message;return;}
+ const done=(matches||[]).filter(m=>m.status==="completed");
+ const {data:teams,error:te}=await db.from("tournament_teams").select("id,team_name,team_tag").eq("tournament_id",id);
+ if(te){$("status").textContent="Error al cargar equipos: "+te.message;return;}
+ let results=[];
+ if(done.length){const {data,error}=await db.from("tournament_match_results").select("match_id,team_id,placement,kills,points,score,mvp_player,mvp_kills").in("match_id",done.map(m=>m.id));if(error){$("status").textContent="Error al cargar puntajes: "+error.message;return;}results=data||[];}
+ const totals=new Map();
+ for(const r of results){const team=teams.find(t=>t.id===r.team_id);if(!team)continue;const v=totals.get(r.team_id)||{name:team.team_name,tag:team.team_tag,matches:0,kills:0,placement:0,total:0};v.matches++;v.kills+=Number(r.kills)||0;v.placement+=Number(r.points)||0;v.total+=Number(r.score)||0;totals.set(r.team_id,v);}
+ const ranking=[...totals.values()].sort((a,b)=>b.total-a.total||b.placement-a.placement||b.kills-a.kills);
+ $("standings").innerHTML=ranking.map((r,i)=>'<tr><td class="rank">'+(i+1)+'</td><td><b>'+esc(r.name)+'</b><br><small class="muted">'+esc(r.tag||"")+'</small></td><td>'+r.matches+'</td><td>'+r.kills+'</td><td>'+r.placement+'</td><td class="rank">'+r.total+'</td></tr>').join("")||'<tr><td colspan="6" class="empty">Todavía no hay resultados publicados.</td></tr>';
+ const mvps=new Map();
+ for(const r of results){if(!r.mvp_player)continue;const team=teams.find(t=>t.id===r.team_id);const key=r.mvp_player.trim().toLowerCase();const v=mvps.get(key)||{name:r.mvp_player,team:team?.team_name||"Equipo",kills:0};v.kills+=Number(r.mvp_kills)||0;mvps.set(key,v);}
+ const mvpList=[...mvps.values()].sort((a,b)=>b.kills-a.kills);
+ $("mvps").innerHTML=mvpList.map((m,i)=>'<div class="mvp"><small>'+(i===0?'★ MVP LÍDER':'MVP #'+(i+1))+'</small><strong>'+esc(m.name)+'</strong><small>'+esc(m.team)+' · '+m.kills+' kills MVP</small></div>').join("")||'<p class="empty">Todavía no hay MVP cargados.</p>';
+ $("matches").innerHTML=done.map(m=>{const rows=results.filter(r=>r.match_id===m.id).sort((a,b)=>(a.placement||99)-(b.placement||99));return '<div style="margin:16px 0"><h3>Partida '+m.match_number+' · '+esc(m.title||m.stage||"Resultado")+'</h3><div class="scroll"><table><thead><tr><th>EQUIPO</th><th>POS.</th><th>KILLS</th><th>PTS.</th><th>TOTAL</th><th>MVP</th></tr></thead><tbody>'+rows.map(r=>{const t=teams.find(x=>x.id===r.team_id);return '<tr><td>'+esc(t?.team_name||"Equipo")+'</td><td>'+(r.placement??"—")+'</td><td>'+r.kills+'</td><td>'+r.points+'</td><td><b>'+r.score+'</b></td><td>'+esc(r.mvp_player||"—")+(r.mvp_player?' ('+r.mvp_kills+')':'')+'</td></tr>';}).join("")+'</tbody></table></div></div>';}).join("")||'<p class="empty">No hay partidas finalizadas todavía.</p>';
+ $("status").textContent="Resultados actualizados · "+done.length+" partidas finalizadas.";
+}
+$("tournament").addEventListener("change",e=>loadTournament(e.target.value));
+$("reload").addEventListener("click",()=>loadTournament($("tournament").value));
+init();
+</script></body></html>
