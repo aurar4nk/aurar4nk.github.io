@@ -614,7 +614,7 @@ return;
 }
 
 profile=data;
-  if(data.role==="founder"){
+  if(["founder","co_founder"].includes(data.role)){
   $("staffAccountsModule").classList.remove("hidden");
   await loadStaffAccounts();
   }
@@ -686,7 +686,39 @@ async function loadStaffAccounts(){
 
       const actionTd=document.createElement("td");
 
-      if(p.role!=="founder"){
+      if(p.role!=="founder" && p.user_id!==profile.user_id){
+        const editBtn=document.createElement("button");
+        editBtn.type="button";
+        editBtn.className="secondary";
+        editBtn.textContent="Modificar";
+        editBtn.onclick=async()=>{
+          const nextName=prompt("Nombre del integrante:",p.display_name||"");
+          if(nextName===null)return;
+          const cleanName=nextName.trim();
+          if(!cleanName){msg.textContent="El nombre no puede quedar vacío.";return;}
+          const roles=["co_founder","manager","hr","staff"];
+          const currentRole=roles.includes(p.role)?p.role:"staff";
+          const nextRole=prompt("Rol: co_founder, manager, hr o staff",currentRole);
+          if(nextRole===null)return;
+          if(!roles.includes(nextRole.trim())){msg.textContent="Rol inválido. Usá co_founder, manager, hr o staff.";return;}
+          editBtn.disabled=true;
+          try{
+            await staffAccountRequest({
+              action:"update",
+              user_id:p.user_id,
+              display_name:cleanName,
+              role:nextRole.trim(),
+              active:p.active
+            });
+            msg.textContent="Datos del integrante actualizados.";
+            await loadStaffAccounts();
+          }catch(err){
+            msg.textContent="Error: "+err.message;
+            editBtn.disabled=false;
+          }
+        };
+        actionTd.appendChild(editBtn);
+
         const pauseBtn=document.createElement("button");
         pauseBtn.type="button";
         pauseBtn.className="secondary";
