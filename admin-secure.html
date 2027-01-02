@@ -613,6 +613,7 @@ function setupAdminSingleScreen(){
     panels.forEach(panel=>{
       const matches=(panel.dataset.adminViewPanel||"").split(/\s+/).includes(view);
       panel.classList.toggle("admin-view-hidden",!matches);
+      if(matches)panel.classList.remove("hidden");
     });
     nav.querySelectorAll("[data-admin-view]").forEach(button=>{
       const active=button.dataset.adminView===view;
@@ -695,6 +696,10 @@ if(["founder","co_founder","manager","hr"].includes(data.role)){
 
 await initCompetition();
 setupAdminSingleScreen();
+if(!["founder","co_founder","manager","hr"].includes(data.role)){
+  $("adminNavigation").querySelector('[data-admin-view="payments"]')?.classList.add("hidden");
+  $("adminNavigation").querySelector('[data-admin-view="analytics"]')?.classList.add("hidden");
+}
 }catch(err){
 $("loginmsg").textContent="Error al abrir el panel: "+(err?.message||String(err));
 console.error("AURA enter:",err);
@@ -2242,12 +2247,14 @@ $("reloadTournamentPayments").onclick=loadTournamentPayments;
 
 // Inicialización del módulo
 async function initCompetition(){
-if(!canManageCompetition())return;
-
-$("competitionModule").classList.remove("hidden");
-$("tournamentPaymentsModule").classList.remove("hidden");
-await loadTournaments();
-await loadTournamentPayments();
+  if(canManageCompetition()){
+    $("competitionModule").classList.remove("hidden");
+    await loadTournaments();
+  }
+  if(["founder","co_founder","manager","hr"].includes(profile?.role)){
+    $("tournamentPaymentsModule").classList.remove("hidden");
+    await loadTournamentPayments();
+  }
 }
 
 start();
