@@ -58,7 +58,18 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 #adminAnalyticsMetrics .card{margin:0}
 #adminAnalyticsMetrics h2{color:#d9b5ff;margin:8px 0 0}
 @media(max-width:650px){#adminAnalyticsMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}.aa-bar{grid-template-columns:82px minmax(20px,1fr) 30px}}
-</style><script src="aura-language-es.js?v=20270102" defer></script></head>
+</style><script src="aura-language-es.js?v=20270102" defer></script><style id="aura-badge-editor-css">
+.badge-editor{grid-column:1/-1;padding:16px;border:1px solid rgba(190,132,255,.25);border-radius:16px;background:rgba(8,6,13,.55)}
+.badge-editor h3{margin:0 0 6px;color:#d7b0ff}.badge-editor input[type=color]{height:46px;padding:5px!important}
+.badge-preview-wrap{display:grid;justify-items:center;gap:8px;margin-top:12px}
+.badge-preview{--bp:#8b35d9;--bs:#1b1028;--bb:#d6a8ff;width:148px;height:174px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:15px 9px;text-align:center;border:4px solid var(--bb);color:#fff;background:linear-gradient(145deg,var(--bp),var(--bs));box-shadow:0 8px 28px #0008,0 0 20px color-mix(in srgb,var(--bp),transparent 55%);overflow:hidden}
+.badge-preview img{width:62px;height:62px;object-fit:contain;border-radius:10px}.badge-preview b{font-size:11px;line-height:1.2;max-width:100%;overflow-wrap:anywhere}.badge-preview small{font-size:8px;letter-spacing:.12em;color:#f2dcff}
+.badge-preview.circle{border-radius:50%;width:166px;height:166px}.badge-preview.shield{clip-path:polygon(8% 0,92% 0,100% 12%,92% 76%,50% 100%,8% 76%,0 12%);border-radius:12px}
+.badge-preview.hexagon{clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);width:166px;height:166px}
+.badge-preview.diamond{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);width:166px;height:166px;padding:28px}
+.badge-preview.medal{border-radius:48% 48% 45% 45%;width:150px;height:166px;clip-path:polygon(0 0,100% 0,100% 75%,78% 100%,50% 86%,22% 100%,0 75%)}
+.badge-preview.banner{clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%);border-radius:8px}
+</style></head>
 
 <body>
 <main class="wrap">
@@ -452,6 +463,20 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 <input id="tEnd" type="date"></label>
 <label class="field">Logo de insignia del torneo (URL de imagen)
 <input id="tBadgeLogo" type="url" placeholder="https://..."></label>
+<div class="badge-editor">
+<h3>Diseño personalizado de insignia</h3>
+<p class="muted">Cada torneo puede tener una forma y una combinación de colores propias. El logo se muestra dentro de la insignia.</p>
+<div class="grid">
+<label class="field">Forma
+<select id="badgeShape"><option value="shield">Escudo</option><option value="circle">Circular</option><option value="hexagon">Hexágono</option><option value="diamond">Diamante</option><option value="medal">Medalla</option><option value="banner">Estandarte</option></select></label>
+<label class="field">Estilo
+<select id="badgeStyle"><option value="gradient">Degradado</option><option value="solid">Color sólido</option></select></label>
+<label class="field">Color principal<input id="badgePrimary" type="color" value="#8b35d9"></label>
+<label class="field">Color secundario<input id="badgeSecondary" type="color" value="#1b1028"></label>
+<label class="field">Borde<input id="badgeBorder" type="color" value="#d6a8ff"></label>
+</div>
+<div class="badge-preview-wrap"><span class="muted">VISTA PREVIA</span><div id="badgePreview" class="badge-preview shield"><img id="badgePreviewLogo" alt="Logo del torneo"><b id="badgePreviewName">AURA TOURNAMENT</b><small>PARTICIPANTE</small></div><p class="muted">La versión de campeón se generará con el mismo diseño y un acabado dorado.</p></div>
+</div>
 </div>
 
 <label class="field">Descripción
@@ -1703,10 +1728,14 @@ document.querySelectorAll("[data-delete-tournament]").forEach(b=>{
   b.onclick=()=>removeTournament(b.dataset.deleteTournament);
 });
 }
+function getBadgeDesign(){return {shape:$("badgeShape").value,style:$("badgeStyle").value,primary:$("badgePrimary").value,secondary:$("badgeSecondary").value,border:$("badgeBorder").value};}
+function paintBadgePreview(){const p=$("badgePreview"),d=getBadgeDesign();p.className="badge-preview "+d.shape;p.style.setProperty("--bp",d.primary);p.style.setProperty("--bs",d.style==="solid"?d.primary:d.secondary);p.style.setProperty("--bb",d.border);$("badgePreviewName").textContent=$("tName").value.trim()||"AURA TOURNAMENT";$("badgePreviewLogo").src=$("tBadgeLogo").value.trim()||"";$("badgePreviewLogo").style.display=$("tBadgeLogo").value.trim()?"block":"none";}
+["badgeShape","badgeStyle","badgePrimary","badgeSecondary","badgeBorder","tName","tBadgeLogo"].forEach(id=>$(id).addEventListener("input",paintBadgePreview));
 function resetTournamentForm(){
 $("tf").reset();
 $("tournamentId").value="";
 editingTournament=null;
+$("badgeShape").value="shield";$("badgeStyle").value="gradient";$("badgePrimary").value="#8b35d9";$("badgeSecondary").value="#1b1028";$("badgeBorder").value="#d6a8ff";paintBadgePreview();
 $("tournamentFormTitle").textContent="Nuevo torneo";
 $("saveTournament").textContent="Guardar torneo";
 }
@@ -1782,7 +1811,7 @@ $("tFormat").value=t.format||"";
 $("tStatus").value=t.status;
 $("tStart").value=t.start_date?.slice(0,10)||"";
 $("tEnd").value=t.end_date?.slice(0,10)||"";
-$("tBadgeLogo").value=t.badge_logo_url||"";
+$("tBadgeLogo").value=t.badge_logo_url||"";const bd=t.badge_design||{};$("badgeShape").value=bd.shape||"shield";$("badgeStyle").value=bd.style||"gradient";$("badgePrimary").value=bd.primary||"#8b35d9";$("badgeSecondary").value=bd.secondary||"#1b1028";$("badgeBorder").value=bd.border||"#d6a8ff";paintBadgePreview();
 $("tDescription").value=t.description||"";
 $("tRules").value=t.rules||"";
 
@@ -1816,6 +1845,7 @@ end_date:end?new Date(end+"T00:00:00").toISOString():null,
 description:$("tDescription").value.trim()||null,
 rules:$("tRules").value.trim()||null,
 badge_logo_url:$("tBadgeLogo").value.trim()||null,
+badge_design:getBadgeDesign(),
 updated_at:new Date().toISOString()
 };
 
