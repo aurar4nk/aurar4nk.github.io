@@ -683,7 +683,12 @@ function setupAdminSingleScreen(){
     panels.forEach(panel=>{
       const matches=(panel.dataset.adminViewPanel||"").split(/\s+/).includes(view);
       panel.classList.toggle("admin-view-hidden",!matches);
-      if(matches)panel.classList.remove("hidden");
+      if(matches){
+        panel.classList.remove("hidden");
+        panel.hidden=false;
+        panel.removeAttribute("hidden");
+        panel.style.removeProperty("display");
+      }
     });
     nav.querySelectorAll("[data-admin-view]").forEach(button=>{
       const active=button.dataset.adminView===view;
@@ -693,6 +698,16 @@ function setupAdminSingleScreen(){
     const first=panels.find(panel=>(panel.dataset.adminViewPanel||"").split(/\s+/).includes(view)&&!panel.classList.contains("hidden"));
     if(first)first.scrollIntoView({behavior:"smooth",block:"start"});
     if(view==="analytics")loadInlineAnalytics();
+    if(view==="payments"){
+      const payments=$("tournamentPaymentsModule");
+      if(payments){
+        payments.classList.remove("hidden","admin-view-hidden");
+        payments.hidden=false;
+        payments.removeAttribute("hidden");
+        payments.style.removeProperty("display");
+        loadTournamentPayments();
+      }
+    }
   };
   nav.addEventListener("click",event=>{
     const button=event.target.closest("[data-admin-view]");
