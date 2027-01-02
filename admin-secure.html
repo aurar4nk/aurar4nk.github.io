@@ -48,7 +48,17 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 #adminAnalyticsView iframe{display:block}
 @media(max-width:600px){.admin-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-shortcuts button{min-height:54px;font-size:12px;padding:9px}}
 </style>
-<script src="aura-language-es.js?v=20270102" defer></script></head>
+<style id="aura-analytics-inline-css">
+#aaTournamentBars,#aaApplicationBars{display:grid;gap:11px}
+.aa-bar{display:grid;grid-template-columns:105px minmax(30px,1fr) 35px;gap:9px;align-items:center;font-size:12px}
+.aa-track{height:9px;border-radius:20px;background:#2b2035;overflow:hidden}
+.aa-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#7024c7,#c18aff)}
+#aaRecent>div{padding:9px 0;border-bottom:1px solid #ffffff18}
+#adminAnalyticsMetrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+#adminAnalyticsMetrics .card{margin:0}
+#adminAnalyticsMetrics h2{color:#d9b5ff;margin:8px 0 0}
+@media(max-width:650px){#adminAnalyticsMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}.aa-bar{grid-template-columns:82px minmax(20px,1fr) 30px}}
+</style><script src="aura-language-es.js?v=20270102" defer></script></head>
 
 <body>
 <main class="wrap">
@@ -82,11 +92,28 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 <button type="button" data-admin-view="recruitment"><i>◎</i><span>Reclutamiento</span></button>
 <button type="button" data-admin-view="applications"><i>☷</i><span>Postulaciones</span></button>
 </nav>
-<div id="adminAnalyticsView" class="card hidden" data-admin-view-panel="analytics">
-<h2 class="section-title">AURA ANALYTICS</h2>
-<p class="muted">Estadísticas administrativas en el mismo panel.</p>
-<iframe title="AURA ANALYTICS" src="aura-analytics.html" loading="lazy" style="width:100%;height:78vh;min-height:620px;border:1px solid #382344;border-radius:14px;background:#08060b"></iframe>
-</div>
+<section id="adminAnalyticsView" class="card hidden" data-admin-view-panel="analytics">
+  <h2 class="section-title">AURA ANALYTICS</h2>
+  <p class="muted">Centro de estadísticas de AURA R4NK. Datos actualizados desde el panel administrativo.</p>
+  <div class="row" style="justify-content:flex-end"><button type="button" class="secondary" id="adminAnalyticsRefresh">↻ Actualizar estadísticas</button></div>
+  <p id="adminAnalyticsStatus" class="muted">Preparando indicadores…</p>
+  <div class="grid" id="adminAnalyticsMetrics">
+    <div class="card"><small>Jugadores registrados</small><h2 id="aaPlayers">—</h2></div>
+    <div class="card"><small>Torneos totales</small><h2 id="aaTournaments">—</h2></div>
+    <div class="card"><small>Equipos inscriptos</small><h2 id="aaTeams">—</h2></div>
+    <div class="card"><small>Partidas cargadas</small><h2 id="aaMatches">—</h2></div>
+    <div class="card"><small>Postulaciones recibidas</small><h2 id="aaApplications">—</h2></div>
+    <div class="card"><small>Resultados registrados</small><h2 id="aaResults">—</h2></div>
+    <div class="card"><small>Pagos pendientes</small><h2 id="aaPending">—</h2></div>
+    <div class="card"><small>Pagos aprobados</small><h2 id="aaApproved">—</h2></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Estado de torneos</h3><div id="aaTournamentBars" class="muted">Cargando…</div></div>
+    <div class="card"><h3>Estado de postulaciones</h3><div id="aaApplicationBars" class="muted">Cargando…</div></div>
+  </div>
+  <div class="card"><h3>Actividad reciente</h3><div id="aaRecent" class="muted">Cargando…</div></div>
+  <p class="muted">Los indicadores respetan los permisos de tu cuenta. No se muestran comprobantes ni datos privados de capitanes.</p>
+</section>
 
 <!-- RECLUTAMIENTO -->
 <div class="card" id="recruitmentControl" data-admin-view-panel="recruitment">
@@ -603,6 +630,49 @@ const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({
 }[c]));
 
 
+
+async function loadInlineAnalytics(){
+  const status=$("adminAnalyticsStatus");
+  status.textContent="Actualizando indicadores…";
+  const countOne=async(id,table,filter)=>{
+    let q=db.from(table).select("*",{count:"exact",head:true});
+    if(filter)q=filter(q);
+    const {count,error}=await q;
+    $(id).textContent=error?"—":(count??0).toLocaleString("es-AR");
+    return {count:count??0,error};
+  };
+  const specs=[
+    ["aaPlayers","players"],["aaTournaments","tournaments"],["aaTeams","tournament_teams"],
+    ["aaMatches","tournament_matches"],["aaApplications","recruitment_applications"],
+    ["aaResults","tournament_match_results"],
+    ["aaPending","tournament_payments",q=>q.eq("status","pending")],
+    ["aaApproved","tournament_payments",q=>q.eq("status","approved")]
+  ];
+  const results=await Promise.all(specs.map(s=>countOne(s[0],s[1],s[2])));
+  const [tRes,aRes,mRes]=await Promise.all([
+    db.from("tournaments").select("status"),
+    db.from("recruitment_applications").select("status"),
+    db.from("tournament_matches").select("id,created_at").order("created_at",{ascending:false}).limit(5)
+  ]);
+  const draw=(target,items)=>{
+    const max=Math.max(1,...items.map(x=>x.value));
+    $(target).innerHTML=items.length?items.map(x=>'<div class="aa-bar"><span>'+esc(x.label)+'</span><div class="aa-track"><div class="aa-fill" style="width:'+Math.round(x.value/max*100)+'%"></div></div><b>'+x.value+'</b></div>').join(""):'<p class="muted">Sin datos disponibles.</p>';
+  };
+  if(!tRes.error){
+    const labels={draft:"Borrador",registration:"Inscripción",in_progress:"En curso",completed:"Finalizado",cancelled:"Cancelado"},tally={};
+    (tRes.data||[]).forEach(x=>tally[x.status||"Sin estado"]=(tally[x.status||"Sin estado"]||0)+1);
+    draw("aaTournamentBars",Object.entries(tally).map(([k,v])=>({label:labels[k]||k,value:v})));
+  }else $("aaTournamentBars").textContent="No se pudieron consultar los estados de torneos.";
+  if(!aRes.error){
+    const tally={};(aRes.data||[]).forEach(x=>tally[x.status||"Sin estado"]=(tally[x.status||"Sin estado"]||0)+1);
+    draw("aaApplicationBars",Object.entries(tally).map(([label,value])=>({label,value})));
+  }else $("aaApplicationBars").textContent="No se pudieron consultar los estados de postulaciones.";
+  if(!mRes.error&&mRes.data?.length){
+    $("aaRecent").innerHTML=mRes.data.map(x=>'<div>Partida registrada · '+esc(new Date(x.created_at).toLocaleString("es-AR"))+'</div>').join("");
+  }else $("aaRecent").textContent="Todavía no hay partidas recientes o no se pueden consultar.";
+  status.textContent=results.some(x=>x.error)?"Estadísticas actualizadas parcialmente. Algunos indicadores no están disponibles por permisos o falta de datos.":"Datos actualizados: "+new Date().toLocaleString("es-AR")+".";
+}
+
 // Navegación interna: cada módulo se muestra dentro de esta misma página.
 function setupAdminSingleScreen(){
   const nav=$("adminNavigation");
@@ -622,6 +692,7 @@ function setupAdminSingleScreen(){
     });
     const first=panels.find(panel=>(panel.dataset.adminViewPanel||"").split(/\s+/).includes(view)&&!panel.classList.contains("hidden"));
     if(first)first.scrollIntoView({behavior:"smooth",block:"start"});
+    if(view==="analytics")loadInlineAnalytics();
   };
   nav.addEventListener("click",event=>{
     const button=event.target.closest("[data-admin-view]");
@@ -640,6 +711,8 @@ function setupAdminSingleScreen(){
     });
   }
 }
+
+$("adminAnalyticsRefresh")?.addEventListener("click",loadInlineAnalytics);
 
 async function start(){
 if(!ready){
