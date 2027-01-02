@@ -22,7 +22,7 @@ th,td{padding:11px 8px;text-align:center;border-bottom:1px solid #493057}
 th{color:#c18aff}
 .table-wrap{overflow-x:auto}
 .message{color:#b9b0c2;padding:15px 0}
-.reg-form{display:grid;gap:12px;margin-top:15px}.reg-form label{display:grid;gap:6px;color:#d8c9e2}.reg-form input{width:100%;padding:12px;border-radius:8px;border:1px solid #54346a;background:#09070c;color:white;box-sizing:border-box}.reg-form .rules-accept{display:flex;align-items:flex-start;gap:10px;line-height:1.45}.reg-form .rules-accept input{width:auto;margin-top:4px;flex:0 0 auto}.reg-form .rules-accept a{color:#c18aff}.reg-form button{background:#7600ff;color:white;border:0;border-radius:8px;padding:12px;font-weight:bold}.bank-box{background:#0a080d;border:1px solid #493057;border-radius:10px;padding:15px;margin:14px 0}.bank-box p{margin:7px 0}.reg-status{color:#c18aff}
+.reg-form{display:grid;gap:12px;margin-top:15px}.reg-form label{display:grid;gap:6px;color:#d8c9e2}.reg-form input{width:100%;padding:12px;border-radius:8px;border:1px solid #54346a;background:#09070c;color:white;box-sizing:border-box}.reg-form .rules-download{display:block;text-align:center;padding:12px;border:1px solid #8b35c7;border-radius:8px;color:#d7aaff;text-decoration:none;font-weight:bold;font-size:13px}.reg-form .rules-accept{display:flex;align-items:flex-start;gap:10px;line-height:1.45}.reg-form .rules-accept input{width:auto;margin-top:4px;flex:0 0 auto}.reg-form .rules-accept a{color:#c18aff}.reg-form button{background:#7600ff;color:white;border:0;border-radius:8px;padding:12px;font-weight:bold}.bank-box{background:#0a080d;border:1px solid #493057;border-radius:10px;padding:15px;margin:14px 0}.bank-box p{margin:7px 0}.reg-status{color:#c18aff}
 footer{text-align:center;padding:30px;color:#817889;border-top:1px solid #34233f}
 </style>
 </head>
@@ -307,7 +307,8 @@ function setupPublicRegistration(tournament){
         <label>Email del capitán *<input name="captain_email" type="email" required maxlength="180"></label>
         <label>Comprobante de transferencia *<input name="proof" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required></label>
         <small class="message">Formatos permitidos: JPG, PNG, WEBP o PDF. Máximo 5 MB.</small>
-        <label class="rules-accept"><input name="rules_accepted" type="checkbox" required><span>Leí y acepto el <a href="torneo-reglamento.html" target="_blank" rel="noopener">Reglamento Oficial de AURA R4NK</a>.</span></label>
+        <a class="rules-download" href="torneo-reglamento.pdf" download>⬇ DESCARGAR REGLAMENTO OFICIAL (PDF)</a>
+        <label class="rules-accept"><input name="rules_accepted" type="checkbox" required><span>Leí y acepto el <a href="torneo-reglamento.pdf" target="_blank" rel="noopener">Reglamento Oficial de AURA R4NK</a>.</span></label>
         <label style="position:absolute;left:-9999px" aria-hidden="true">Sitio web<input name="website" tabindex="-1" autocomplete="off"></label>
         <button type="submit" id="submitPublicRegistration">Enviar inscripción y comprobante</button>
         <p id="publicRegistrationMsg" class="reg-status" role="status"></p>
