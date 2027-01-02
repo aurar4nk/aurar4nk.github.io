@@ -354,6 +354,21 @@ section.content{padding:105px clamp(22px,8vw,120px);border-top:1px solid #311b40
   box-shadow: 0 0 30px rgba(180, 70, 255, .65);
 }
 </style>
+<style id="aura-menu-modern">
+/* AURA NAVIGATION 2.0 */
+.drawer{width:min(390px,100%);padding:22px 20px 18px;gap:0;overflow-y:auto;background:rgba(10,8,16,.98)!important;border-left:1px solid rgba(190,132,255,.28)!important;box-shadow:-24px 0 70px rgba(0,0,0,.48)}
+.drawer-brand{display:flex;align-items:center;gap:13px;padding:8px 4px 22px;border-bottom:1px solid rgba(190,132,255,.15)}
+.drawer-mark{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:linear-gradient(140deg,#7627c5,#b36aff);font-weight:1000;letter-spacing:.05em;box-shadow:0 8px 24px #8d37d644}
+.drawer-brand div{display:grid;gap:3px}.drawer-brand b{font-size:15px;letter-spacing:.12em}.drawer-brand small{font-size:9px;color:#9d8bab;letter-spacing:.2em;margin:0}
+.drawer-label{margin:21px 2px 9px;color:#8d7b9e;font-size:9px;font-weight:900;letter-spacing:.2em}
+.drawer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.drawer-grid a{display:flex;align-items:center;gap:10px;min-height:51px;padding:9px 10px!important;border:1px solid rgba(190,132,255,.12)!important;border-radius:13px!important;background:linear-gradient(145deg,rgba(35,23,48,.8),rgba(17,12,24,.9));font-size:11px!important;letter-spacing:.025em!important;font-weight:800}
+.drawer-grid a i,.drawer-admin a i{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:rgba(154,81,218,.17);color:#d8b3ff;font-style:normal;font-size:17px}
+.drawer-grid a:hover,.drawer-admin a:hover{transform:translateY(-1px);border-color:rgba(190,132,255,.38)!important;background:rgba(111,53,155,.2)!important}
+.drawer-admin{display:grid;gap:7px}.drawer-admin a{display:flex;align-items:center;gap:11px;padding:10px 12px!important;border:1px solid rgba(190,132,255,.14)!important;border-radius:12px!important;background:rgba(28,19,38,.72);font-size:11px!important;letter-spacing:.04em!important}.drawer-admin a b{margin-left:auto;color:#b98ae6;font-size:20px}
+.drawer .social-note{padding-top:17px;border-top:1px solid rgba(190,132,255,.13);font-size:9px;letter-spacing:.14em}.drawer .social-note span{color:#b66aff}
+@media(max-width:480px){.drawer{padding:16px}.drawer-grid{gap:7px}.drawer-grid a{min-height:48px;padding:8px!important}.drawer-label{margin-top:17px}}
+</style>
   <link rel="stylesheet" href="aura-design-system.css?v=20270102">
 </head>
 <body>
@@ -362,24 +377,33 @@ section.content{padding:105px clamp(22px,8vw,120px);border-top:1px solid #311b40
   <button class="menu-btn" id="menuBtn" aria-label="Abrir menú" aria-expanded="false">☰</button>
 </header>
 <nav class="drawer" id="drawer" aria-label="Navegación principal">
-  <small>MENÚ PRINCIPAL / A4K</small>
- <a href="#inicio">INICIO</a>
-  <a href="#reclutamiento">RECLUTAMIENTO</a>
-  <a href="#nosotros">QUIÉNES SOMOS</a>
-  <a href="#parte">SÉ PARTE</a>
-  <a href="#sponsor">SPONSOR</a>
-  <a href="#liga">LIGA</a>
-  <a href="jugadores.html">AURA PLAYERS · INGRESAR</a>
-  <a href="aura-community.html">AURA COMMUNITY · TRANSFERS / CLANS / ACADEMY</a>
-  <a href="aura-platform.html">AURA PLATFORM · EVENTS / LIVE / CUP / STORE / SUPPORT</a>
-  <a href="aura-staff.html">GESTIÓN AURA PLAYERS / CHAT</a>
-  <a href="aura-control.html">AURA CONTROL · ADMINISTRAR MÓDULOS</a>
-  <a href="resultados.html">RESULTADOS Y MVP</a>
-  <a href="#aura-news">AURA NEWS</a>
-  <a href="blog-admin.html">ADMINISTRAR AURA NEWS</a>
-  <a href="#entrenamiento">ENTRENAMIENTO</a>
-  <a href="admin.html">PANEL ADMINISTRATIVO</a>
-  <div class="social-note">AURA R4NK ESPORTS · DOMINA EL AURA</div>
+  <div class="drawer-brand"><span class="drawer-mark">A4K</span><div><b>AURA R4NK</b><small>MENÚ PRINCIPAL</small></div></div>
+  <div class="drawer-label">ORGANIZACIÓN</div>
+  <div class="drawer-grid">
+    <a href="#inicio"><i>⌂</i><span>Inicio</span></a>
+    <a href="#nosotros"><i>✦</i><span>Nosotros</span></a>
+    <a href="#reclutamiento"><i>＋</i><span>Reclutamiento</span></a>
+    <a href="#entrenamiento"><i>◎</i><span>Academy</span></a>
+    <a href="#liga"><i>♜</i><span>Liga</span></a>
+    <a href="#sponsor"><i>◇</i><span>Sponsors</span></a>
+    <a href="#parte"><i>↗</i><span>Sé parte</span></a>
+  </div>
+  <div class="drawer-label">PLATAFORMA</div>
+  <div class="drawer-grid">
+    <a href="jugadores.html"><i>♙</i><span>Players</span></a>
+    <a href="aura-community.html"><i>♧</i><span>Community</span></a>
+    <a href="aura-platform.html"><i>◈</i><span>Platform</span></a>
+    <a href="resultados.html"><i>▤</i><span>Resultados</span></a>
+    <a href="aura-staff.html"><i>◉</i><span>Staff</span></a>
+    <a href="#aura-news"><i>✧</i><span>News</span></a>
+  </div>
+  <div class="drawer-label">ACCESO INTERNO</div>
+  <div class="drawer-admin">
+    <a href="admin.html"><i>⚙</i><span>Panel admin</span><b>›</b></a>
+    <a href="aura-control.html"><i>▣</i><span>AURA CONTROL</span><b>›</b></a>
+    <a href="blog-admin.html"><i>✎</i><span>Gestionar News</span><b>›</b></a>
+  </div>
+  <div class="social-note">AURA R4NK ESPORTS <span>·</span> DOMINA EL AURA</div>
 </nav>
 <main>
 <section class="hero" id="inicio">
