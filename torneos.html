@@ -350,6 +350,7 @@ function setupPublicRegistration(tournament){
           captain_name:String(data.get("captain_name")||"").trim(),
           captain_whatsapp:String(data.get("captain_whatsapp")||"").trim(),
           captain_email:String(data.get("captain_email")||"").trim(),
+          rules_accepted:data.get("rules_accepted")==="on",
           file_name:proof.name,
           file_type:proof.type,
           website:String(data.get("website")||"")
