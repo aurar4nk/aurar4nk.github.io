@@ -39,6 +39,15 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 .admin-shortcuts{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px!important;padding:12px!important}.admin-shortcuts a{display:flex;align-items:center;gap:9px;min-height:47px;padding:9px 11px;border:1px solid rgba(190,132,255,.17);border-radius:12px;background:rgba(35,23,48,.72);font-size:11px;font-weight:850;color:#eadcff;text-decoration:none}.admin-shortcuts a i{display:grid;place-items:center;width:29px;height:29px;flex:0 0 29px;border-radius:9px;background:rgba(154,81,218,.18);font-style:normal;color:#d8b3ff;font-size:16px}.admin-shortcuts a:hover{border-color:#bd8bff;background:rgba(104,51,151,.25)}
 @media(max-width:760px){.admin-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-shortcuts a:last-child{grid-column:1/-1}}
 </style>
+<style id="aura-admin-single-screen">
+.admin-shortcuts{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px!important;padding:14px!important}
+.admin-shortcuts button{display:flex;align-items:center;gap:10px;min-height:58px;padding:11px 13px;border:1px solid rgba(190,132,255,.2);border-radius:14px;background:rgba(35,23,48,.82);font-size:13px;font-weight:850;color:#eadcff;text-align:left}
+.admin-shortcuts button i{display:grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:rgba(154,81,218,.2);font-style:normal;color:#d8b3ff;font-size:17px}
+.admin-shortcuts button.active{background:linear-gradient(120deg,#7024c7,#9c4ce8);border-color:#c18aff;box-shadow:0 0 18px rgba(145,55,255,.2)}
+.admin-view-hidden{display:none!important}
+#adminAnalyticsView iframe{display:block}
+@media(max-width:600px){.admin-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-shortcuts button{min-height:54px;font-size:12px;padding:9px}}
+</style>
 <script src="aura-language-es.js?v=20270102" defer></script></head>
 
 <body>
@@ -62,17 +71,25 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 <b id="identity"></b>
 <button id="logout">Cerrar sesión</button>
 </div>
-<div class="card row admin-shortcuts" aria-label="Secciones del panel">
-<a href="#playersModule"><i>♧</i><span>Integrantes</span></a>
-<a href="#academyModule"><i>✦</i><span>Academy</span></a>
-<a href="#competitionModule"><i>⚔</i><span>Competición</span></a>
-<a href="#staffAccountsModule"><i>♙</i><span>Staff</span></a>
-<a href="#tournamentPaymentsModule"><i>▤</i><span>Pagos</span></a>
-<a href="aura-analytics.html"><i>◫</i><span>Estadísticas</span></a>
+<nav class="card admin-shortcuts" id="adminNavigation" aria-label="Secciones del panel">
+<button type="button" data-admin-view="overview"><i>⌂</i><span>Inicio</span></button>
+<button type="button" data-admin-view="players"><i>♧</i><span>Integrantes</span></button>
+<button type="button" data-admin-view="academy"><i>✦</i><span>Academia</span></button>
+<button type="button" data-admin-view="competition"><i>⚔</i><span>Competición</span></button>
+<button type="button" data-admin-view="staff"><i>♙</i><span>Staff</span></button>
+<button type="button" data-admin-view="payments"><i>▤</i><span>Pagos</span></button>
+<button type="button" data-admin-view="analytics"><i>◫</i><span>Estadísticas</span></button>
+<button type="button" data-admin-view="recruitment"><i>◎</i><span>Reclutamiento</span></button>
+<button type="button" data-admin-view="applications"><i>☷</i><span>Postulaciones</span></button>
+</nav>
+<div id="adminAnalyticsView" class="card hidden" data-admin-view-panel="analytics">
+<h2 class="section-title">AURA ANALYTICS</h2>
+<p class="muted">Estadísticas administrativas en el mismo panel.</p>
+<iframe title="AURA ANALYTICS" src="aura-analytics.html" loading="lazy" style="width:100%;height:78vh;min-height:620px;border:1px solid #382344;border-radius:14px;background:#08060b"></iframe>
 </div>
 
 <!-- RECLUTAMIENTO -->
-<div class="card" id="recruitmentControl">
+<div class="card" id="recruitmentControl" data-admin-view-panel="recruitment">
 <h2>Estado del reclutamiento</h2>
 <p id="recruitmentStatus">Comprobando estado...</p>
 <div class="row">
@@ -83,7 +100,7 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 </div>
 
 <!-- GESTION DE JUGADORES -->
-<div class="card hidden" id="playersModule">
+<div class="card hidden" id="playersModule" data-admin-view-panel="players">
 <h2 class="section-title">Gestión de jugadores</h2>
 <p class="muted">Administrá en un mismo lugar los integrantes del Clan, Competitivo, A4K Academy y Roster.</p>
 
@@ -229,7 +246,7 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 </div>
 </div>
 
-<div class="card">
+<div class="card" id="recruitmentApplicationDetail" data-admin-view-panel="applications">
 <h2>Detalle de postulación</h2>
 <p id="empty" class="muted">Elegí una postulación.</p>
 <div id="detail" class="hidden">
@@ -243,7 +260,7 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 </div>
 </div>
   <!-- POSTULACIONES A4K ACADEMY -->
-<div class="card hidden" id="academyModule">
+<div class="card hidden" id="academyModule" data-admin-view-panel="academy">
   <h2 class="section-title">Postulaciones · A4K Academy</h2>
   <p class="muted">Solicitudes de ingreso a la academia.</p>
 <p id="academyNotice" class="muted"></p>
@@ -295,7 +312,7 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
   </div>
 </div>
   <!-- GESTION DEL STAFF -->
-<div class="card hidden" id="staffAccountsModule">
+<div class="card hidden" id="staffAccountsModule" data-admin-view-panel="staff">
   <h2 class="section-title">Gestión del Staff</h2>
   <p class="muted">Administrá las cuentas autorizadas para ingresar al panel.</p>
 
@@ -349,7 +366,7 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
   </div>
 </div>
 <!-- MODULO DE COMPETICION -->
-<div class="card hidden" id="competitionModule">
+<div class="card hidden" id="competitionModule" data-admin-view-panel="competition">
 <h2 class="section-title">Gestión de competición</h2>
 <p class="muted">Administración de torneos y equipos participantes.</p>
 
@@ -554,7 +571,7 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 </div>
 </div>
 
-<div class="card hidden" id="tournamentPaymentsModule">
+<div class="card hidden" id="tournamentPaymentsModule" data-admin-view-panel="payments">
 <h2 class="section-title">Pagos de torneos</h2>
 <p class="muted">Comprobantes privados pendientes de revisión. Solo Founder y Manager pueden aprobar o rechazar pagos.</p>
 <div class="row">
@@ -584,6 +601,44 @@ let players=[],divisions=[],editingPlayer=null;
 const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({
 "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
 }[c]));
+
+
+// Navegación interna: cada módulo se muestra dentro de esta misma página.
+function setupAdminSingleScreen(){
+  const nav=$("adminNavigation");
+  if(!nav||nav.dataset.ready==="1")return;
+  nav.dataset.ready="1";
+  const panels=[...document.querySelectorAll("[data-admin-view-panel]")];
+  const show=(view)=>{
+    panels.forEach(panel=>{
+      const matches=(panel.dataset.adminViewPanel||"").split(/\s+/).includes(view);
+      panel.classList.toggle("admin-view-hidden",!matches);
+    });
+    nav.querySelectorAll("[data-admin-view]").forEach(button=>{
+      const active=button.dataset.adminView===view;
+      button.classList.toggle("active",active);
+      button.setAttribute("aria-current",active?"page":"false");
+    });
+    const first=panels.find(panel=>(panel.dataset.adminViewPanel||"").split(/\s+/).includes(view)&&!panel.classList.contains("hidden"));
+    if(first)first.scrollIntoView({behavior:"smooth",block:"start"});
+  };
+  nav.addEventListener("click",event=>{
+    const button=event.target.closest("[data-admin-view]");
+    if(!button)return;
+    show(button.dataset.adminView);
+  });
+  // La vista inicial conserva el estado general del panel.
+  panels.forEach(panel=>panel.classList.add("admin-view-hidden"));
+  show("overview");
+  // Inicio muestra el estado de reclutamiento y las postulaciones.
+  const home=nav.querySelector('[data-admin-view="overview"]');
+  if(home){
+    home.addEventListener("click",()=>{
+      panels.forEach(panel=>panel.classList.toggle("admin-view-hidden",!["recruitment","applications"].includes(panel.dataset.adminViewPanel)));
+      nav.querySelectorAll("[data-admin-view]").forEach(b=>{const active=b===home;b.classList.toggle("active",active);b.setAttribute("aria-current",active?"page":"false");});
+    });
+  }
+}
 
 async function start(){
 if(!ready){
@@ -639,6 +694,7 @@ if(["founder","co_founder","manager","hr"].includes(data.role)){
 }
 
 await initCompetition();
+setupAdminSingleScreen();
 }catch(err){
 $("loginmsg").textContent="Error al abrir el panel: "+(err?.message||String(err));
 console.error("AURA enter:",err);
