@@ -450,6 +450,8 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 
 <label class="field">Fecha de finalización
 <input id="tEnd" type="date"></label>
+<label class="field">Logo de insignia del torneo (URL de imagen)
+<input id="tBadgeLogo" type="url" placeholder="https://..."></label>
 </div>
 
 <label class="field">Descripción
@@ -1780,6 +1782,7 @@ $("tFormat").value=t.format||"";
 $("tStatus").value=t.status;
 $("tStart").value=t.start_date?.slice(0,10)||"";
 $("tEnd").value=t.end_date?.slice(0,10)||"";
+$("tBadgeLogo").value=t.badge_logo_url||"";
 $("tDescription").value=t.description||"";
 $("tRules").value=t.rules||"";
 
@@ -1812,6 +1815,7 @@ start_date:start?new Date(start+"T00:00:00").toISOString():null,
 end_date:end?new Date(end+"T00:00:00").toISOString():null,
 description:$("tDescription").value.trim()||null,
 rules:$("tRules").value.trim()||null,
+badge_logo_url:$("tBadgeLogo").value.trim()||null,
 updated_at:new Date().toISOString()
 };
 
