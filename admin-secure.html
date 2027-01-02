@@ -461,8 +461,7 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 
 <label class="field">Fecha de finalización
 <input id="tEnd" type="date"></label>
-<label class="field">Logo de insignia del torneo (URL de imagen)
-<input id="tBadgeLogo" type="url" placeholder="https://..."></label>
+<label class="field">Logo / archivo de insignia<input id="tBadgeFile" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,.pdf"><small class="muted">Elegí PNG, JPG, WEBP o PDF. Máximo 10 MB.</small></label><div id="badgeFileStatus" class="muted" style="grid-column:1/-1">No se seleccionó ningún archivo.</div>
 <div class="badge-editor">
 <h3>Diseño personalizado de insignia</h3>
 <p class="muted">Cada torneo puede tener una forma y una combinación de colores propias. El logo se muestra dentro de la insignia.</p>
@@ -1730,7 +1729,9 @@ document.querySelectorAll("[data-delete-tournament]").forEach(b=>{
 }
 function getBadgeDesign(){return {shape:$("badgeShape").value,style:$("badgeStyle").value,primary:$("badgePrimary").value,secondary:$("badgeSecondary").value,border:$("badgeBorder").value};}
 function paintBadgePreview(){const p=$("badgePreview"),d=getBadgeDesign();p.className="badge-preview "+d.shape;p.style.setProperty("--bp",d.primary);p.style.setProperty("--bs",d.style==="solid"?d.primary:d.secondary);p.style.setProperty("--bb",d.border);$("badgePreviewName").textContent=$("tName").value.trim()||"AURA TOURNAMENT";$("badgePreviewLogo").src=$("tBadgeLogo").value.trim()||"";$("badgePreviewLogo").style.display=$("tBadgeLogo").value.trim()?"block":"none";}
-["badgeShape","badgeStyle","badgePrimary","badgeSecondary","badgeBorder","tName","tBadgeLogo"].forEach(id=>$(id).addEventListener("input",paintBadgePreview));
+["badgeShape","badgeStyle","badgePrimary","badgeSecondary","badgeBorder","tName"].forEach(id=>$(id).addEventListener("input",paintBadgePreview));
+$("tBadgeFile").addEventListener("change",()=>{const file=$("tBadgeFile").files?.[0];$("badgeFileStatus").textContent=file?file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB":"No se seleccionó ningún archivo.";if(file&&file.type.startsWith("image/")){$("badgePreviewLogo").src=URL.createObjectURL(file);$("badgePreviewLogo").style.display="block";}else if(file){$("badgePreviewLogo").style.display="none";}else paintBadgePreview();});
+async function uploadTournamentBadgeFile(tournamentId){const file=$("tBadgeFile").files?.[0];if(!file)return null;const allowed=["image/png","image/jpeg","image/webp","application/pdf"];if(!allowed.includes(file.type))throw new Error("Formato no permitido. Usá PNG, JPG, WEBP o PDF.");if(file.size>10*1024*1024)throw new Error("El archivo supera el límite de 10 MB.");const ext=(file.name.split(".").pop()||"file").toLowerCase().replace(/[^a-z0-9]/g,"");const path=tournamentId+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;const uploaded=await db.storage.from("tournament-badge-assets").upload(path,file,{upsert:true,contentType:file.type});if(uploaded.error)throw uploaded.error;return {url:db.storage.from("tournament-badge-assets").getPublicUrl(uploaded.data.path).data.publicUrl,isImage:file.type.startsWith("image/")};}
 function resetTournamentForm(){
 $("tf").reset();
 $("tournamentId").value="";
@@ -1811,7 +1812,7 @@ $("tFormat").value=t.format||"";
 $("tStatus").value=t.status;
 $("tStart").value=t.start_date?.slice(0,10)||"";
 $("tEnd").value=t.end_date?.slice(0,10)||"";
-$("tBadgeLogo").value=t.badge_logo_url||"";const bd=t.badge_design||{};$("badgeShape").value=bd.shape||"shield";$("badgeStyle").value=bd.style||"gradient";$("badgePrimary").value=bd.primary||"#8b35d9";$("badgeSecondary").value=bd.secondary||"#1b1028";$("badgeBorder").value=bd.border||"#d6a8ff";paintBadgePreview();
+$("tBadgeFile").value="";$("badgeFileStatus").textContent=t.badge_source_url?"Archivo guardado: "+t.badge_source_url.split("/").pop():"No se seleccionó ningún archivo.";if(t.badge_logo_url){$("badgePreviewLogo").src=t.badge_logo_url;$("badgePreviewLogo").style.display="block";}else{$("badgePreviewLogo").style.display="none";}const bd=t.badge_design||{};$("badgeShape").value=bd.shape||"shield";$("badgeStyle").value=bd.style||"gradient";$("badgePrimary").value=bd.primary||"#8b35d9";$("badgeSecondary").value=bd.secondary||"#1b1028";$("badgeBorder").value=bd.border||"#d6a8ff";paintBadgePreview();
 $("tDescription").value=t.description||"";
 $("tRules").value=t.rules||"";
 
@@ -1844,7 +1845,6 @@ start_date:start?new Date(start+"T00:00:00").toISOString():null,
 end_date:end?new Date(end+"T00:00:00").toISOString():null,
 description:$("tDescription").value.trim()||null,
 rules:$("tRules").value.trim()||null,
-badge_logo_url:$("tBadgeLogo").value.trim()||null,
 badge_design:getBadgeDesign(),
 updated_at:new Date().toISOString()
 };
@@ -1860,11 +1860,13 @@ result=await db.from("tournaments")
 .eq("id",editingTournament.id);
 }else{
 const {data:{user}}=await db.auth.getUser();
-result=await db.from("tournaments")
-.insert({...payload,created_by:user.id});
+result=await db.from("tournaments").insert({...payload,created_by:user.id}).select("id").single();
 }
 
 if(result.error)throw result.error;
+const savedTournamentId=editingTournament?.id||result.data?.id;
+const uploaded=await uploadTournamentBadgeFile(savedTournamentId);
+if(uploaded){const assetUpdate=await db.from("tournaments").update({badge_logo_url:uploaded.isImage?uploaded.url:null,badge_source_url:uploaded.url,updated_at:new Date().toISOString()}).eq("id",savedTournamentId);if(assetUpdate.error)throw assetUpdate.error;}
 
 $("tournamentForm").classList.add("hidden");
 resetTournamentForm();
