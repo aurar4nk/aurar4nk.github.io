@@ -632,7 +632,7 @@ await loadPlayers();
 await load();
 await loadRecruitmentStatus();
 
-if(["founder","manager","hr"].includes(data.role)){
+if(["founder","co_founder","manager","hr"].includes(data.role)){
   $("academyModule").classList.remove("hidden");
   await loadAcademyApplications();
 }
@@ -1329,7 +1329,7 @@ function drawAcademyApplications(){
       <td><span class="pill">${esc(a.status)}</span></td>
       <td>
 <button type="button" data-academy-id="${a.id}">Abrir</button>
-${["founder","manager"].includes(profile.role)?`<button type="button" class="secondary" data-delete-academy="${a.id}">Eliminar</button>`:""}
+${["founder","co_founder","manager"].includes(profile.role)?`<button type="button" class="secondary" data-delete-academy="${a.id}">Eliminar</button>`:""}
 </td>
     </tr>
   `).join("")||'<tr><td colspan="6">No hay postulaciones Academy.</td></tr>';
@@ -2098,7 +2098,7 @@ async function loadTournamentPayments(){
       };
       proofCell.appendChild(proofButton);
       const actionCell=document.createElement("td");
-      if(["founder","manager"].includes(profile?.role)&&payment.status==="pending"){
+      if(["founder","co_founder","manager"].includes(profile?.role)&&payment.status==="pending"){
         const approve=document.createElement("button");
         approve.type="button";approve.textContent="Aprobar";
         approve.onclick=()=>reviewTournamentPayment(payment.id,"approved");
