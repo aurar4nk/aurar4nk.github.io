@@ -22,7 +22,19 @@ function showRecovery(){ $("login").classList.add("hidden");$("panel").classList
 function showLogin(){ $("recovery").classList.add("hidden");$("panel").classList.add("hidden");$("login").classList.remove("hidden"); }
 $("forgotToggle").onclick=async()=>{const email=$("email").value.trim();if(!email){$("loginMsg").textContent="Primero ingresá el correo de tu cuenta de staff."; $("email").focus();return;} $("loginMsg").textContent="Enviando enlace de recuperación...";const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname+"?flow=recovery"});$("loginMsg").textContent=error?"No se pudo enviar el correo: "+error.message:"Si el correo pertenece a una cuenta, recibirás un enlace para crear una contraseña nueva.";};
 $("backToLogin").onclick=()=>{history.replaceState(null,"",location.pathname);showLogin();};
-$("recoveryForm").onsubmit=async e=>{e.preventDefault();const p=$("newPassword").value,c=$("confirmPassword").value;if(p.length<8){$("recoveryMsg").textContent="La contraseña debe tener al menos 8 caracteres.";return;}if(p!==c){$("recoveryMsg").textContent="Las contraseñas no coinciden.";return;}$("recoveryMsg").textContent="Guardando contraseña...";const {error}=await db.auth.updateUser({password:p});if(error){$("recoveryMsg").textContent="No se pudo cambiar la contraseña: "+error.message;return;}await db.auth.signOut();$("recoveryForm").reset();history.replaceState(null,"",location.pathname);showLogin();$("loginMsg").textContent="Contraseña actualizada. Ya podés ingresar con tu nueva clave.";};
+async function ensureRecoverySession(){
+ let {data:{session},error}=await db.auth.getSession();if(session)return {session};
+ const hash=new URLSearchParams(location.hash.replace(/^#/,""));
+ const query=new URLSearchParams(location.search);
+ const access=hash.get("access_token"),refresh=hash.get("refresh_token");
+ if(access&&refresh){const r=await db.auth.setSession({access_token:access,refresh_token:refresh});if(r.data?.session)return {session:r.data.session};if(r.error)error=r.error;}
+ const tokenHash=query.get("token_hash")||hash.get("token_hash");
+ if(tokenHash){const r=await db.auth.verifyOtp({token_hash:tokenHash,type:"recovery"});if(r.data?.session)return {session:r.data.session};if(r.error)error=r.error;}
+ const code=query.get("code");
+ if(code){const r=await db.auth.exchangeCodeForSession(code);if(r.data?.session)return {session:r.data.session};if(r.error)error=r.error;}
+ const latest=await db.auth.getSession();return {session:latest.data?.session||null,error:error||latest.error};
+}
+$("recoveryForm").onsubmit=async e=>{e.preventDefault();const p=$("newPassword").value,c=$("confirmPassword").value;if(p.length<8){$("recoveryMsg").textContent="La contraseña debe tener al menos 8 caracteres.";return;}if(p!==c){$("recoveryMsg").textContent="Las contraseñas no coinciden.";return;}$("recoveryMsg").textContent="Verificando el enlace...";const auth=await ensureRecoverySession();if(!auth.session){$("recoveryMsg").textContent="El enlace no dejó una sesión válida. Volvé al acceso, solicitá un enlace nuevo y abrilo desde el mismo navegador.";return;}$("recoveryMsg").textContent="Guardando contraseña...";const {error}=await db.auth.updateUser({password:p});if(error){$("recoveryMsg").textContent="No se pudo cambiar la contraseña: "+error.message;return;}await db.auth.signOut();$("recoveryForm").reset();history.replaceState(null,"",location.pathname);showLogin();$("loginMsg").textContent="Contraseña actualizada. Ya podés ingresar con tu nueva clave.";};
 db.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"||recoveryIntent())showRecovery();});
 
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
