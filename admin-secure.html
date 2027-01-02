@@ -501,7 +501,7 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 <div id="resultEditor" class="hidden">
 <hr>
 <h3 id="resultEditorTitle">Cargar resultados</h3>
-<p class="muted">Ingresá posición, bajas y puntos de cada equipo.</p>
+<p class="muted">Ingresá posición y bajas del equipo. El puntaje se calcula automáticamente según el reglamento: posición + kills. También registrá al jugador MVP del equipo en esta partida.</p>
 
 <div class="scroll">
 <table>
@@ -510,8 +510,10 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 <th>EQUIPO</th>
 <th>POS.</th>
 <th>BAJAS</th>
-<th>PUNTOS</th>
-<th>MARCADOR</th>
+<th>PUNTOS POS.</th>
+<th>TOTAL</th>
+<th>MVP DEL EQUIPO</th>
+<th>KILLS MVP</th>
 <th>GANADOR</th>
 </tr>
 </thead>
@@ -1900,15 +1902,30 @@ async function openMatchResults(id){
     return `
       <tr data-result-team="${t.id}">
         <td>${esc(t.team_name)}</td>
-        <td><input type="number" min="1" data-placement value="${r.placement??""}"></td>
-        <td><input type="number" min="0" data-kills value="${r.kills??0}"></td>
-        <td><input type="number" min="0" data-points value="${r.points??0}"></td>
-        <td><input type="number" min="0" step="any" data-score value="${r.score??0}"></td>
-        <td><input type="checkbox" data-winner ${r.is_winner?"checked":""}></td>
+        <td><input type="number" min="1" max="99" data-placement value="${r.placement??""}" style="width:70px"></td>
+        <td><input type="number" min="0" data-kills value="${r.kills??0}" style="width:70px"></td>
+        <td><input type="number" data-points value="${r.points??0}" readonly style="width:70px"></td>
+        <td><input type="number" data-score value="${r.score??0}" readonly style="width:70px"></td>
+        <td><input type="text" maxlength="60" data-mvp-player value="${esc(r.mvp_player||"")}" placeholder="Nickname" style="min-width:120px"></td>
+        <td><input type="number" min="0" data-mvp-kills value="${r.mvp_kills??0}" style="width:70px"></td>
+        <td><input type="checkbox" data-winner ${r.is_winner?"checked":""} disabled></td>
       </tr>
     `;
   }).join("")||'<tr><td colspan="6">No hay equipos habilitados para resultados.</td></tr>';
 
+  const refreshRowScore=row=>{
+    const place=Number(row.querySelector("[data-placement]").value)||0;
+    const kills=Number(row.querySelector("[data-kills]").value)||0;
+    const posPoints=({1:12,2:9,3:8,4:7,5:6,6:5,7:4,8:3,9:2,10:1})[place]||0;
+    row.querySelector("[data-points]").value=posPoints;
+    row.querySelector("[data-score]").value=posPoints+kills;
+    row.querySelector("[data-winner]").checked=place===1;
+  };
+  $("resultRows").querySelectorAll("[data-result-team]").forEach(row=>{
+    row.querySelector("[data-placement]").addEventListener("input",()=>refreshRowScore(row));
+    row.querySelector("[data-kills]").addEventListener("input",()=>refreshRowScore(row));
+    refreshRowScore(row);
+  });
   $("resultEditor").scrollIntoView({behavior:"smooth"});
 }
 
@@ -1923,6 +1940,8 @@ $("saveResults").onclick=async()=>{
     placement:row.querySelector("[data-placement]").value
       ?Number(row.querySelector("[data-placement]").value):null,
     kills:Number(row.querySelector("[data-kills]").value)||0,
+    mvp_player:row.querySelector("[data-mvp-player]").value.trim()||null,
+    mvp_kills:Number(row.querySelector("[data-mvp-kills]").value)||0,
     points:Number(row.querySelector("[data-points]").value)||0,
     score:Number(row.querySelector("[data-score]").value)||0,
     is_winner:row.querySelector("[data-winner]").checked
