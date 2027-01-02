@@ -312,6 +312,7 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 
       <label class="field">Cargo / Rol
         <select id="staffInviteRole" required>
+          <option value="co_founder">Co-fundador</option>
           <option value="manager">Manager</option>
           <option value="hr">Recursos Humanos</option>
           <option value="staff">Staff</option>
@@ -619,9 +620,10 @@ profile=data;
   }
 $("login").classList.add("hidden");
 $("panel").classList.remove("hidden");
-$("identity").textContent=data.display_name+" · "+data.role;
+const roleLabels={founder:"Founder",co_founder:"Co-fundador",manager:"Manager",hr:"Recursos Humanos",marketing:"Marketing",coach:"Coach",staff:"Staff"};
+$("identity").textContent=data.display_name+" · "+(roleLabels[data.role]||data.role);
 
-if(["founder","manager"].includes(data.role)){
+if(["founder","co_founder","manager"].includes(data.role)){
 $("playersModule").classList.remove("hidden");
 await loadDivisions();
 await loadPlayers();
@@ -1448,7 +1450,7 @@ let selectedTournament = null;
 let editingTournament = null;
 
 function canManageCompetition(){
-return ["founder","manager"].includes(profile?.role);
+return ["founder","co_founder","manager"].includes(profile?.role);
 }
 
 async function loadTournaments(){
