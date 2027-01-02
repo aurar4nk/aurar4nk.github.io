@@ -34,6 +34,11 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 .division-shortcuts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0 12px}.division-shortcuts button{min-height:44px;padding:9px 10px!important;background:rgba(42,27,57,.85)!important;border:1px solid rgba(190,132,255,.2)!important;border-radius:12px!important;font-size:11px;white-space:nowrap}.division-shortcuts button.active{background:linear-gradient(120deg,#7024c7,#9c4ce8)!important;border-color:#c18aff!important;box-shadow:0 0 18px rgba(145,55,255,.2)}#playersModule>h2{font-size:clamp(22px,4vw,30px)}#playerForm{padding:18px;margin:16px 0;border:1px solid rgba(190,132,255,.22);border-radius:16px;background:rgba(8,6,13,.45)}#playersModule .scroll{margin-top:14px}#playersModule .row button{min-height:43px}
 @media(max-width:760px){.division-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.division-shortcuts button:last-child{grid-column:1/-1}}
 </style>
+
+<style id="aura-admin-navigation">
+.admin-shortcuts{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px!important;padding:12px!important}.admin-shortcuts a{display:flex;align-items:center;gap:9px;min-height:47px;padding:9px 11px;border:1px solid rgba(190,132,255,.17);border-radius:12px;background:rgba(35,23,48,.72);font-size:11px;font-weight:850;color:#eadcff;text-decoration:none}.admin-shortcuts a i{display:grid;place-items:center;width:29px;height:29px;flex:0 0 29px;border-radius:9px;background:rgba(154,81,218,.18);font-style:normal;color:#d8b3ff;font-size:16px}.admin-shortcuts a:hover{border-color:#bd8bff;background:rgba(104,51,151,.25)}
+@media(max-width:760px){.admin-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-shortcuts a:last-child{grid-column:1/-1}}
+</style>
 </head>
 
 <body>
@@ -56,6 +61,13 @@ td,th{text-align:left;padding:11px;border-bottom:1px solid #ffffff18;font-size:1
 <div class="card row">
 <b id="identity"></b>
 <button id="logout">Cerrar sesión</button>
+</div>
+<div class="card row admin-shortcuts" aria-label="Secciones del panel">
+<a href="#playersModule"><i>♧</i><span>Integrantes</span></a>
+<a href="#academyModule"><i>✦</i><span>Academy</span></a>
+<a href="#competitionModule"><i>⚔</i><span>Competición</span></a>
+<a href="#staffAccountsModule"><i>♙</i><span>Staff</span></a>
+<a href="#tournamentPaymentsModule"><i>▤</i><span>Pagos</span></a>
 </div>
 
 <!-- RECLUTAMIENTO -->
